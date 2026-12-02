@@ -1,0 +1,32 @@
+name: CI - Validação do Blog
+
+on:
+  push:
+    branches: [main]
+    pull_request:
+      branches: [main]
+
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v2
+        with:
+          fetcj-depth: 0
+
+      - name: Configurar go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+
+      - name: Configurar Hugo Extended
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: 'latest'
+          extended: true
+          
+      - name: Testar build do site
+        run: hugo --gc --minify
