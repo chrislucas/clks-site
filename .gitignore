@@ -1,0 +1,7 @@
+# Pasta gerada pelo build do Hugo
+/public/
+/resources/_gen/
+.hugo_build.lock
+
+# Arquivos de sistema/editor
+.DS_Store
