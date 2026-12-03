@@ -3,6 +3,9 @@
 Como o código anda entre os branches, qual tipo de merge usar em cada caso, quando a CI roda e como
 sai uma release.
 
+**Branch padrão do repositório: `develop`.** A `main` só recebe releases e hotfixes (ver
+[Branch padrão](#branch-padrão)).
+
 ```mermaid
 gitGraph
   commit id: "v0.0.0"
@@ -167,9 +170,60 @@ Configuradas em *Settings → Rules → Rulesets*:
 | `develop` | `develop` | PR obrigatório, **squash** ou **merge commit**, sem force-push, sem apagar |
 | `epic` | `epic/**` | PR obrigatório, só **squash**, sem force-push |
 
-Configurações do repositório: rebase merge desativado, branch apagado depois do merge, título do
-commit de squash/merge = título do PR. Actions podem criar PRs, necessário para o back-merge.
+Configurações do repositório: branch padrão `develop`, rebase merge desativado, branch apagado
+depois do merge, título do commit de squash/merge = título do PR. Actions podem criar PRs,
+necessário para o back-merge.
 
 **Limite:** o GitHub não permite definir o tipo de merge pelo branch de **origem**, só pelo de
 destino. Na `develop` os dois tipos ficam liberados: **squash** para `feat/*`, **merge commit** para
 `epic/*` e para o back-merge da `main`. O template de PR lembra qual usar.
+
+## Branch padrão
+
+O branch padrão do GitHub é a **`develop`**, não a `main`. A `develop` é onde o trabalho acontece, e
+a `main` só recebe `release/*` e `hotfix/*`. Com a `main` como padrão, todo PR novo começaria
+apontando para ela e seria barrado pelo check `release-policy`.
+
+### O que muda com a `develop` como padrão
+
+- **PRs:** a interface e o `gh pr create` sem `--base` apontam para a `develop`. Para PRs de feature
+  dentro de uma epic, continue passando `--base epic/<nome>`.
+- **`git clone`:** faz checkout da `develop`.
+- **Página do repositório:** mostra o README e os arquivos da `develop`.
+- **Palavras de fechamento** (`Closes #12`): só fecham a issue quando o PR entra no branch padrão,
+  ou seja, no merge na `develop`.
+- **Workflows:** nada muda. `ci.yml` e `release.yml` disparam por push ou PR na `main` e usam o
+  arquivo de workflow do próprio commit. Gatilhos `workflow_dispatch` e `schedule` leriam o arquivo
+  da `develop`, mas este repositório não usa nenhum dos dois.
+- **Rulesets:** nada muda, porque apontam para nomes explícitos (`main`, `develop`, `epic/**`), e não
+  para `~DEFAULT_BRANCH`.
+- **Back-merge `main` → `develop`:** o head desse PR é a `main`, que deixou de ser o branch padrão. A
+  opção "apagar branch depois do merge" do repositório não pode apagá-la, porque o ruleset `main`
+  bloqueia a exclusão (`deletion`) e não tem ninguém na lista de bypass. **Não remova essa regra.**
+
+### Como trocar
+
+Pela interface: *Settings → General → Default branch*, clicar no ícone ⇄, escolher `develop`,
+*Update* e confirmar.
+
+Pela linha de comando (precisa de permissão de admin no repositório):
+
+```bash
+gh api -X PATCH repos/chrislucas/clks-site -f default_branch=develop --jq .default_branch
+```
+
+Depois, em cada clone local, atualize para onde aponta o `origin/HEAD`. Sem isso, comandos que usam
+`origin/HEAD` continuam olhando para a `main`:
+
+```bash
+git remote set-head origin -a       # 'origin/HEAD' has changed from 'main' and now points to 'develop'
+```
+
+Para conferir:
+
+```bash
+gh repo view --json defaultBranchRef --jq .defaultBranchRef.name    # develop
+git symbolic-ref refs/remotes/origin/HEAD                            # refs/remotes/origin/develop
+```
+
+Para voltar à `main`, rode os mesmos comandos com `default_branch=main`.
