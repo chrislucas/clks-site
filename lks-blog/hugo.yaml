@@ -1,3 +1,7 @@
 baseURL: https://example.org/
 locale: en-us
 title: My New Hugo Project
+
+params:
+  # Versão do site. Alterada só por scripts/gitflow.sh (release/hotfix); lida pelas Actions.
+  version: 0.0.0 # x-release-version

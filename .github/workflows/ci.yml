@@ -1,32 +1,124 @@
 name: CI - Validação do Blog
 
+# Regra de custo: a CI só roda onde importa (ver docs/gitflow.md).
+# - PR para a main (release/* e hotfix/*): sempre, porque os checks são obrigatórios no ruleset.
+#   Com filtro de caminho, um check obrigatório ficaria pendente para sempre.
+# - Push na main (depois do merge): só se o site ou este workflow mudaram.
+# - PRs para develop e epic/*: não rodam CI.
 on:
   push:
     branches: [main]
-    pull_request:
-      branches: [main]
+    paths:
+      - 'lks-blog/**'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
 
+# Cancela execuções antigas do mesmo branch/PR quando chega um push novo
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  # Garante que só release/* e hotfix/* chegam na main, com uma versão nova
+  release-policy:
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Validar branch de origem e versão
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          version=$(sed -nE 's/^[[:space:]]*version:[[:space:]]*"?([0-9]+\.[0-9]+\.[0-9]+)"?[[:space:]]*#[[:space:]]*x-release-version.*/\1/p' lks-blog/hugo.yaml)
+          if [ -z "$version" ]; then
+            echo "::error file=lks-blog/hugo.yaml::Linha 'version: X.Y.Z # x-release-version' não encontrada"
+            exit 1
+          fi
+          echo "Branch: $HEAD_REF | versão: $version"
+
+          case "$HEAD_REF" in
+            release/*|hotfix/*)
+              expected="${HEAD_REF#*/}"
+              if [ "$expected" != "$version" ]; then
+                echo "::error::O branch $HEAD_REF não bate com a versão $version do hugo.yaml"
+                exit 1
+              fi
+              ;;
+            *)
+              echo "::error::Só release/X.Y.Z e hotfix/X.Y.Z podem abrir PR para a main (recebido: $HEAD_REF)"
+              exit 1
+              ;;
+          esac
+
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "::error::A tag v$version já existe: aumente a versão"
+            exit 1
+          fi
+
+          latest=$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n1)
+          if [ -n "$latest" ]; then
+            highest=$(printf '%s\n%s\n' "${latest#v}" "$version" | sort -V | tail -n1)
+            if [ "$highest" != "$version" ]; then
+              echo "::error::A versão $version não é maior que a última release ($latest)"
+              exit 1
+            fi
+          fi
+
+  build:
+    if: github.event_name == 'push' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      # Mesma versão usada localmente (hugo version). Atualize as duas juntas.
+      HUGO_VERSION: '0.170.1'
+      # O Hugo baixa os módulos (ex.: Hextra) para este diretório; ele é cacheado abaixo.
+      HUGO_CACHEDIR: ${{ github.workspace }}/.hugo_cache
+
+    defaults:
+      run:
+        # O site Hugo fica em lks-blog/, não na raiz do repositório
+        working-directory: lks-blog
 
     steps:
       - name: Checkout do código
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with:
-          fetcj-depth: 0
+          # Histórico completo: necessário para enableGitInfo (data de última modificação)
+          fetch-depth: 0
 
-      - name: Configurar go
+      - name: Configurar Go (necessário para Hugo Modules)
         uses: actions/setup-go@v5
         with:
           go-version: '1.25'
+          # Os módulos do Hugo não ficam no cache do Go; o cache é feito no passo abaixo
+          cache: false
 
       - name: Configurar Hugo Extended
         uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: 'latest'
+          hugo-version: ${{ env.HUGO_VERSION }}
           extended: true
-          
+
+      - name: Cache dos módulos do Hugo
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.HUGO_CACHEDIR }}
+          key: hugo-${{ runner.os }}-${{ hashFiles('lks-blog/go.sum') }}
+          restore-keys: |
+            hugo-${{ runner.os }}-
+
       - name: Testar build do site
-        run: hugo --gc --minify
+        # --panicOnWarning faz o CI falhar com template ausente ou warning do Hugo
+        run: hugo --gc --minify --panicOnWarning
