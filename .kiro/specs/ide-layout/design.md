@@ -93,7 +93,15 @@ lks-blog/
 > - O `head.html` concatena `variables.css` + `compiled/main.css` + `custom.css`, nessa ordem.
 > - O modo de cor é a classe `light`/`dark` no `<html>`, com padrão em `params.theme.default` (`light|dark|system`).
 > - No Hugo ≥ 0.156, use `hugo.Data` em vez de `site.Data` (descontinuado). No Hugo ≥ 0.158, use
->   `Language.Locale` em vez de `LanguageCode`.
+>   `Language.Locale` em vez de `LanguageCode`. Na config de idiomas, use `label`/`locale`.
+> - i18n: o Hextra só traz `pt.yaml` (pt-PT). O `i18n/pt-br.yaml` redefine todas as chaves do tema. A
+>   chave `close` (diálogo de busca) falta nos arquivos do próprio Hextra. Use `hugo --printI18nWarnings`
+>   para achar chaves sem tradução (sem `--panicOnWarning`, porque essas mensagens viram WARN).
+> - O Hextra **não** gera `<link rel="alternate" hreflang>`. O projeto gera em `_partials/custom/head-end.html`.
+> - O seletor de idioma aparece no footer só quando a página usa a sidebar do Hextra. Para não depender
+>   disso, ele também está na navbar (`menus.main` com `params.type: language-switch`).
+> - `enableGitInfo: true` + `--panicOnWarning` falha fora de um repositório Git. Em cópias soltas do
+>   site, use `--enableGitInfo=false`.
 > - Para inspecionar o tema: `hugo mod vendor`, ler `_vendor/github.com/imfing/hextra/`, depois apagar `_vendor/`.
 >   Os módulos ficam no cache do Hugo (`hugo config | grep cachedir`), não no `GOMODCACHE`.
 

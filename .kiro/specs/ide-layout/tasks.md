@@ -15,13 +15,15 @@ Cada fase termina com `hugo --gc --minify --panicOnWarning` passando dentro de `
   - [x] 1.4 Escrever o `hugo.yaml` base (title, baseURL, `enableGitInfo`, `markup.highlight.noClasses: false`, `params.theme.default: dark`). _Hextra v0.13.0; `baseURL` segue placeholder até definir o domínio; `locale` fica para a tarefa 2_
     - _Requirements: 1.2, 1.3, 8.2_
 
-- [ ] 2. Configurar os dois idiomas
-  - [ ] 2.1 Adicionar `languages` (pt-br padrão na raiz, en em `/en/`) e `defaultContentLanguage`
+- [x] 2. Configurar os dois idiomas
+  - [x] 2.1 Adicionar `languages` (pt-br padrão na raiz, en em `/en/`) e `defaultContentLanguage`. _Chaves do Hugo 0.170: `label` e `locale` (`languageName`/`languageCode` estão descontinuados)_
     - _Requirements: 2.1_
-  - [ ] 2.2 Criar `i18n/pt-br.yaml` e `i18n/en.yaml` com todos os rótulos do layout (abas, "Todas as entradas", "min de leitura", "Índice", "Próxima entrada", KDoc do Code Card, estado vazio, plural de "entries")
+  - [x] 2.2 Criar `i18n/pt-br.yaml` e `i18n/en.yaml` com todos os rótulos do layout (abas, "Todas as entradas", "min de leitura", "Índice", "Próxima entrada", KDoc do Code Card, estado vazio, plural de "entries"). _O pt-br.yaml também redefine as chaves do Hextra, porque o tema só traz pt-PT. A chave `close`, que falta no próprio Hextra, foi adicionada aos dois idiomas_
     - _Requirements: 2.2, 2.5_
-  - [ ] 2.3 Ativar o seletor de idioma do Hextra e conferir que o fallback sem tradução leva à home do outro idioma
+  - [x] 2.3 Ativar o seletor de idioma do Hextra e conferir que o fallback sem tradução leva à home do outro idioma. _Seletor no `menus.main` (`type: language-switch`), junto com busca e tema. O fallback já vem do `utils/lang-link` do Hextra_
     - _Requirements: 2.3, 2.4_
+  - [x] 2.4 Gerar `hreflang` (+ `x-default`) em `_partials/custom/head-end.html`, já que o Hextra v0.13.0 não gera
+    - _Requirements: 10.3_
 
 - [x] 3. Corrigir o CI
   - [x] 3.1 Mover `pull_request` para o nível de `push`, corrigir `fetch-depth`, atualizar para `actions/checkout@v4`

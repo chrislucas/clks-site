@@ -1,7 +1,37 @@
 # TODO: trocar pelo domínio real quando o deploy for configurado
 baseURL: https://example.org/
 title: lks-blog
-locale: en-us
+
+# Idiomas: pt-br é o padrão e fica na raiz (/); en fica em /en/.
+# Tradução por nome de arquivo: post.md (pt-br) e post.en.md (en), ou index.md / index.en.md em page bundles.
+# Textos de interface: i18n/pt-br.yaml e i18n/en.yaml (sobrescrevem os do Hextra chave a chave).
+defaultContentLanguage: pt-br
+defaultContentLanguageInSubdir: false
+languages:
+  pt-br:
+    label: Português
+    locale: pt-BR
+    weight: 1
+  en:
+    label: English
+    locale: en-US
+    weight: 2
+
+# Navbar do Hextra. Links de seções (Journal, Sobre) entram na tarefa 4.2, junto com o conteúdo.
+menus:
+  main:
+    - name: Search
+      weight: 1
+      params:
+        type: search
+    - name: Language
+      weight: 2
+      params:
+        type: language-switch
+    - name: Theme
+      weight: 3
+      params:
+        type: theme-toggle
 
 # Data de última modificação via Git (o CI faz checkout com fetch-depth: 0)
 enableGitInfo: true
