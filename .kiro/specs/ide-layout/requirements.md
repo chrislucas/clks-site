@@ -77,7 +77,7 @@ site, para poder atualizar o tema sem mexer nas minhas customizações.
 2. THE IDE Shell SHALL ter uma barra lateral "Project" com a árvore `<site> > app > src/main/kotlin > <pacote>`, uma pasta `journal [N entries]` com um arquivo por post e entradas para busca, tags e RSS.
 3. THE IDE Shell SHALL ter uma barra de abas: `Developer.kt` (home), `Journal.md` (lista de posts) e `README.md` (sobre). A aba da página atual SHALL ficar destacada.
 4. THE IDE Shell SHALL ter um breadcrumb no formato de caminho de arquivo, derivado da página atual.
-5. THE IDE Shell SHALL ter uma barra de status no rodapé com branch/indicador, encoding (`UTF-8`) e tipo do arquivo (`Kotlin` ou `Markdown`).
+5. THE IDE Shell SHALL ter uma barra de status no rodapé com branch/indicador, versão do site (`site.Params.version`), encoding (`UTF-8`) e tipo do arquivo (`Kotlin` ou `Markdown`).
 6. WHEN a largura da tela for menor que 768px, THE barra lateral SHALL ficar recolhida atrás de um botão, e o conteúdo SHALL ocupar a largura total sem rolagem horizontal da página.
 7. THE N de `journal [N entries]` SHALL ser calculado a partir dos posts publicados no idioma atual.
 
@@ -167,6 +167,8 @@ site, para poder atualizar o tema sem mexer nas minhas customizações.
 4. THE projeto SHALL ter pelo menos 2 posts de exemplo em pt-BR e 1 traduzido para en, para validar o layout.
 
 ### Requisito 11: Build no CI
+
+> Os gatilhos e as regras de release estão em `docs/gitflow.md`. Os critérios abaixo valem para o job `build`.
 
 **User Story:** Como autor, quero que o CI falhe quando o site não compilar, para não publicar nada quebrado.
 

@@ -222,7 +222,7 @@ A tag principal mostrada na lista é a primeira de `tags`. O tempo de leitura ve
 - Abas: lista fixa vinda de `hugo.yaml` (`params.ide.tabs`), com `name`, `url` e `key`. A aba ativa
   recebe `aria-current="page"`.
 - Breadcrumb: recebe `path` do template. No post, usa `journal › <slug>.md`.
-- Status bar: `⎇ main ✓`, depois `.GitInfo.AbbreviatedHash` quando houver, `UTF-8` e `fileType`. O
+- Status bar: `⎇ main ✓`, versão do site (`v{{ site.Params.version }}`), `.GitInfo.AbbreviatedHash` quando houver, `UTF-8` e `fileType`. O
   `Ln, Col` é decorativo e estático.
 
 ### Lista de posts (`blog/list.html`, `term.html`, `ide/post-row.html`)
@@ -350,23 +350,18 @@ documentação da versão instalada (tarefa 1.3).
 
 ---
 
-## CI (`.github/workflows/ci.yml`), implementado em 2026-12-02
+## CI e releases
 
-Fonte da verdade: o próprio arquivo. Decisões:
+Ver `docs/gitflow.md` (fonte da verdade). Resumo do que afeta esta epic:
 
-- `on.push` e `on.pull_request` no mesmo nível, com `concurrency` para cancelar execuções antigas
-  e `permissions: contents: read`.
-- `defaults.run.working-directory: lks-blog`.
-- `actions/checkout@v4` com `fetch-depth: 0` (para `enableGitInfo`).
-- `actions/setup-go@v5` com `cache: false`. O Go só é necessário para o Hugo resolver módulos.
-- `peaceiris/actions-hugo@v3` com `HUGO_VERSION: 0.170.1` fixado (igual ao local).
-- `actions/cache@v4` no `HUGO_CACHEDIR` (`$GITHUB_WORKSPACE/.hugo_cache`), com chave `hashFiles('lks-blog/go.sum')`.
-  O Hugo baixa os módulos para o cache próprio dele, não para o cache do Go.
-- `hugo --gc --minify --panicOnWarning`.
-
-O workflow passa no `actionlint`. O comando de build foi testado com o Hextra v0.13.0 numa cópia do
-site. **Ele só fica verde depois da tarefa 1 (instalar o Hextra).** Sem tema, o Hugo emite "found no
-layout file" e o `--panicOnWarning` derruba o build, o que é o comportamento esperado.
+- PRs para `epic/site-final` (squash) **não rodam CI**. Valide localmente antes de abrir o PR:
+  `cd lks-blog && hugo --gc --minify --panicOnWarning`.
+- O build roda no PR `release/X.Y.Z` → `main` (checks obrigatórios `build` e `release-policy`) e no
+  push na `main`. Detalhes do job `build`: `working-directory: lks-blog`, checkout com
+  `fetch-depth: 0`, Hugo `0.170.1` fixado, cache do `HUGO_CACHEDIR` com chave no `go.sum`,
+  `--panicOnWarning`.
+- A versão do site fica em `params.version` (`# x-release-version`) no `hugo.yaml`. A barra de status
+  mostra essa versão. A epic fecha com merge commit na `develop` e sai como `release major` (v1.0.0).
 
 ---
 

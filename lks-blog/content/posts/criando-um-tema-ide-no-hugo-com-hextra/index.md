@@ -313,7 +313,8 @@ vale para qualquer tema estendido: **sobrescreva as folhas, não a raiz**.
 ## 7. CI: garantir que o tema não quebra
 
 Um tema montado em cima de outro pode quebrar em silêncio quando o tema base atualiza: um partial
-muda de nome, um parâmetro some. O CI precisa pegar isso. O workflow deste blog:
+muda de nome, um parâmetro some. O CI precisa pegar isso. A base do workflow deste blog (a versão
+final também tem uma checagem de release, assunto de um post sobre o gitflow do site):
 
 ```yaml {filename=".github/workflows/ci.yml"}
 name: CI - Validação do Blog
