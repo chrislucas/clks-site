@@ -81,7 +81,7 @@ related:
 
 params:
   # Versão do site. Alterada só por scripts/gitflow.sh (release/hotfix); lida pelas Actions.
-  version: 0.0.0 # x-release-version
+  version: 1.0.0 # x-release-version
   theme:
     default: dark
     displayToggle: true
