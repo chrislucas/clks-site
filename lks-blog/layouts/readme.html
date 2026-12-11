@@ -1,0 +1,9 @@
+{{- /* Páginas com `layout: readme` (ex.: /about/): README.md dentro do IDE Shell. */ -}}
+{{ define "main" }}
+  {{- partial "ide/shell.html" (dict
+      "page" .
+      "activeTab" "readme"
+      "path" (slice site.Title "README.md")
+      "fileType" "Markdown"
+      "body" (partial "ide/readme-body.html" .)) -}}
+{{ end }}

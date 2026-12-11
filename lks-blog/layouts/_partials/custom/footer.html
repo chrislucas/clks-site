@@ -1,0 +1,9 @@
+{{- /*
+  Hook do Hextra (vazio no tema), renderizado dentro do <footer>. Recebe dict com `context`.
+  Carrega o ide.js: progressive enhancement (botão "Copiar link" e sidebar no desktop/mobile).
+*/ -}}
+{{- $js := resources.Get "js/ide.js" -}}
+{{- if hugo.IsProduction -}}
+  {{- $js = $js | minify | fingerprint -}}
+{{- end -}}
+<script defer src="{{ $js.RelPermalink }}"{{ with $js.Data.Integrity }} integrity="{{ . }}"{{ end }}></script>

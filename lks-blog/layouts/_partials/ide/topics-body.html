@@ -1,0 +1,18 @@
+{{- /* Corpo de /tags/: todos os tópicos com a contagem de entradas. */ -}}
+<div class="ide-journal">
+  <header class="ide-page-header">
+    <h1 class="ide-page-title">{{ T "allTopics" }}</h1>
+  </header>
+  {{- with site.Taxonomies.tags }}
+  <ul class="ide-topic-list">
+    {{- range .ByCount }}
+      {{- $count := .Count }}
+      {{- with .Page }}
+    <li><a class="ide-tag" href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a> <span class="ide-meta">{{ T "entries" $count }}</span></li>
+      {{- end }}
+    {{- end }}
+  </ul>
+  {{- else }}
+  <p class="ide-empty">{{ T "emptyJournal" }}</p>
+  {{- end }}
+</div>

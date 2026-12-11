@@ -1,0 +1,103 @@
+# Textos de interface em português do Brasil.
+#
+# O Hextra só traz pt.yaml (português europeu: "secção", "Saltar", "Procurar"). Este arquivo
+# redefine todas as chaves do Hextra v0.13.0 em pt-BR e acrescenta as do layout IDE.
+# Ao atualizar o Hextra, rode `hugo --printI18nWarnings` para achar chaves novas sem tradução.
+
+# ── Hextra: acessibilidade (só leitores de tela) ─────────────────────────────
+close: "Fechar"
+closeBanner: "Fechar aviso"
+imageGallery: "Galeria de imagens"
+menu: "Menu"
+mermaidDiagram: "Diagrama"
+nextImage: "Próxima imagem"
+pdfViewer: "Visualizador de PDF"
+permalinkLabel: "Link permanente para esta seção"
+playbackTime: "Tempo de reprodução"
+previousImage: "Imagem anterior"
+searchResults: "Resultados da busca"
+skipToContent: "Pular para o conteúdo"
+tableOfContents: "Índice"
+terminalRecording: "Gravação de terminal"
+togglePageContextMenu: "Abrir/fechar menu da página"
+toggleSection: "Abrir/fechar seção"
+
+# ── Hextra: status ───────────────────────────────────────────────────────────
+resultsFound: "%d resultados encontrados"
+
+# ── Hextra: interface ────────────────────────────────────────────────────────
+archives: "Arquivo"
+backToTop: "Voltar ao topo"
+changeLanguage: "Mudar idioma"
+changeTheme: "Mudar tema"
+copy: "Copiar"
+copied: "Copiado!"
+copyAsMarkdown: "Copiar como Markdown"
+copyPage: "Copiar página"
+copyCode: "Copiar código"
+copyright: "© 2026 lks-blog."
+dark: "Escuro"
+editThisPage: "Editar esta página no GitHub →"
+lastUpdated: "Atualizado em"
+light: "Claro"
+next: "Próximo"
+noResultsFound: "Nenhum resultado encontrado."
+onThisPage: "Nesta página"
+more: "Mais"
+poweredBy: "Feito com Hextra"
+previous: "Anterior"
+readMore: "Ler mais →"
+searchPlaceholder: "Buscar..."
+system: "Sistema"
+tags: "Tags"
+viewAsMarkdown: "Ver como Markdown"
+
+# ── Layout IDE ───────────────────────────────────────────────────────────────
+# Moldura (sidebar, abas, status bar)
+ideProject: "Projeto"
+ideOpenProject: "Abrir árvore do projeto"
+ideTabs: "Arquivos abertos"
+ideSwitchLanguage: "Read in English"
+ideBreadcrumb: "Caminho do arquivo"
+ideSearchLabel: "Buscar no blog"
+ideStatusBar: "Barra de status"
+
+# Home: Code Card e perfil
+illustrativeProfile: "Perfil ilustrativo"
+designPreview: "Prévia do design"
+upToDate: "Atualizado"
+codeCardDoc1: "Construir com cuidado. Aprender sempre."
+codeCardDoc2: "Escrever sobre o que aprendo."
+codeCardJourney: "O que estou estudando agora."
+storyBehindCode: "Conheça a história por trás do código"
+aboutTheAuthor: "Sobre o autor"
+
+# Journal (lista de posts)
+journal: "Journal"
+about: "Sobre"
+topics: "Tópicos"
+allTopics: "Todos os tópicos"
+latestEntry: "Última entrada"
+readEntry: "Ler entrada"
+allEntries: "Todas as entradas"
+publishedEntries: "Entradas publicadas"
+emptyJournal: "Nenhuma entrada publicada ainda."
+entries:
+  one: "{{ .Count }} entrada"
+  other: "{{ .Count }} entradas"
+readingTime:
+  one: "{{ .Count }} min de leitura"
+  other: "{{ .Count }} min de leitura"
+
+# Página de post
+backToJournal: "← Journal.md"
+structureToc: "Estrutura · Índice"
+shareEntry: "Compartilhar"
+copyLink: "Copiar link"
+linkCopied: "Link copiado!"
+viewSource: "Markdown"
+relatedNotes: "Notas relacionadas"
+nextEntry: "Próxima entrada"
+previousEntry: "Entrada anterior"
+olderEntries: "Entradas mais antigas"
+newerEntries: "Entradas mais recentes"

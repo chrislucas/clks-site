@@ -1,0 +1,33 @@
+{{- /*
+  Item de lista de posts.
+    variant "compact" (home): dia, mês, tag principal, título, tempo de leitura e seta
+    variant "full" (/posts/ e /tags/<tag>/): data, tempo de leitura, título, descrição e tags
+
+  O item inteiro é clicável: o link do título se estende sobre o item (.ide-stretched), e os links
+  de tag ficam por cima dele. Assim não há link dentro de link.
+*/ -}}
+{{- $page := .page -}}
+{{- $variant := .variant | default "full" -}}
+{{- with $page -}}
+{{- if eq $variant "compact" }}
+<li class="ide-row ide-row--compact">
+  <time class="ide-row-date" datetime="{{ .Date.Format "2006-01-02" }}">
+    <span class="ide-row-day">{{ .Date.Format "02" }}</span>
+    <span class="ide-row-month">{{ partial "ide/month.html" .Date }}</span>
+  </time>
+  <span class="ide-row-tag">{{ with index (.Params.tags | default slice) 0 }}#{{ . }}{{ end }}</span>
+  <a class="ide-row-title ide-stretched" href="{{ .RelPermalink }}">{{ .Title }}</a>
+  <span class="ide-row-time">{{ T "readingTime" .ReadingTime }}</span>
+  <span class="ide-row-arrow" aria-hidden="true">→</span>
+</li>
+{{- else }}
+<li class="ide-row ide-row--full">
+  <p class="ide-meta">{{ partial "ide/date.html" .Date }} · {{ T "readingTime" .ReadingTime }}</p>
+  <h3 class="ide-row-title"><a class="ide-stretched" href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+  {{- with .Description | default .Summary | plainify | htmlUnescape | strings.TrimSpace }}
+  <p class="ide-row-desc">{{ . | truncate 220 }}</p>
+  {{- end }}
+  {{- partial "ide/tag-list.html" . }}
+</li>
+{{- end }}
+{{- end -}}

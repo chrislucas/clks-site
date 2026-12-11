@@ -1,0 +1,8 @@
+{{- /* Tags de uma página como links #tag para /tags/<tag>/. */ -}}
+{{- with .GetTerms "tags" }}
+<ul class="ide-tags">
+  {{- range . }}
+  <li><a class="ide-tag" href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a></li>
+  {{- end }}
+</ul>
+{{- end }}

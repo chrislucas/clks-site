@@ -1,0 +1,9 @@
+{{- /* Override da home do Hextra: Developer.kt dentro do IDE Shell. */ -}}
+{{ define "main" }}
+  {{- partial "ide/shell.html" (dict
+      "page" .
+      "activeTab" "developer"
+      "path" (slice site.Title "app" "src" "main" "kotlin" "Developer.kt")
+      "fileType" "Kotlin"
+      "body" (partial "ide/home-body.html" .)) -}}
+{{ end }}

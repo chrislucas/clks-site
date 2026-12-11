@@ -1,0 +1,52 @@
+{{- /*
+  Gera o código Kotlin do Code Card a partir de data/profile.yaml e dos comentários do i18n
+  (codeCardDoc1, codeCardDoc2, codeCardJourney). Retorna uma string; quem destaca é code-card.html.
+  Trocar um valor no profile.yaml atualiza o card sem mexer neste template.
+*/ -}}
+{{- $p := hugo.Data.profile -}}
+{{- $lang := site.Language.Lang -}}
+{{- $role := partial "ide/localized.html" (dict "value" $p.role "lang" $lang) -}}
+
+{{- $focus := slice -}}
+{{- range $p.focus -}}
+  {{- $focus = $focus | append (printf "            Architecture.%s," .) -}}
+{{- end -}}
+
+{{- $topics := slice -}}
+{{- range $p.topics -}}
+  {{- $topics = $topics | append (printf "%q" .) -}}
+{{- end -}}
+
+{{- $lines := slice
+  (printf "package %s" $p.package)
+  ""
+  "import engineering.Architecture"
+  "import kotlin.time.Lifetime"
+  ""
+  "/**"
+  (printf " * %s" (T "codeCardDoc1"))
+  (printf " * %s" (T "codeCardDoc2"))
+  " */"
+  "@Composable"
+  "fun Developer() {"
+  (printf "    val name = %q" $p.name)
+  (printf "    val role = %q" $role)
+  ""
+  "    Engineering("
+  (printf "        platform = %q," $p.platform)
+  (printf "        language = %q," $p.language)
+  "        focus = listOf("
+-}}
+{{- $lines = $lines | append $focus -}}
+{{- $lines = $lines | append (slice
+  "        ),"
+  "    )"
+  ""
+  (printf "    // %s" (T "codeCardJourney"))
+  "    Journal("
+  (printf "        topics = listOf(%s)," (delimit $topics ", "))
+  "        learning = Lifetime.ONGOING,"
+  "    )"
+  "}"
+) -}}
+{{- return delimit $lines "\n" -}}

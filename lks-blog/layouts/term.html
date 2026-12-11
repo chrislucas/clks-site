@@ -1,0 +1,9 @@
+{{- /* /tags/<tag>/: reaproveita a lista do Journal. */ -}}
+{{ define "main" }}
+  {{- partial "ide/shell.html" (dict
+      "page" .
+      "activeTab" "journal"
+      "path" (slice site.Title "journal" "topics" (printf "%s.md" .Data.Term))
+      "fileType" "Markdown"
+      "body" (partial "ide/journal-body.html" .)) -}}
+{{ end }}

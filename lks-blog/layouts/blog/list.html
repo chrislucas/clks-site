@@ -1,0 +1,9 @@
+{{- /* Override da lista do tipo blog (/posts/): Journal.md dentro do IDE Shell. */ -}}
+{{ define "main" }}
+  {{- partial "ide/shell.html" (dict
+      "page" .
+      "activeTab" "journal"
+      "path" (slice site.Title "journal" "Journal.md")
+      "fileType" "Markdown"
+      "body" (partial "ide/journal-body.html" .)) -}}
+{{ end }}

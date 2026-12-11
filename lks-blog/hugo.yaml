@@ -1,7 +1,98 @@
+# TODO: trocar pelo domínio real quando o deploy for configurado
 baseURL: https://example.org/
-locale: en-us
-title: My New Hugo Project
+title: lks-blog
+
+# Idiomas: pt-br é o padrão e fica na raiz (/); en fica em /en/.
+# Tradução por nome de arquivo: post.md (pt-br) e post.en.md (en), ou index.md / index.en.md em page bundles.
+# Textos de interface: i18n/pt-br.yaml e i18n/en.yaml (sobrescrevem os do Hextra chave a chave).
+defaultContentLanguage: pt-br
+defaultContentLanguageInSubdir: false
+languages:
+  pt-br:
+    label: Português
+    locale: pt-BR
+    weight: 1
+  en:
+    label: English
+    locale: en-US
+    weight: 2
+
+# Navbar do Hextra. O rótulo dos links vem do i18n pela chave `identifier` (T "journal", T "about").
+menus:
+  main:
+    - identifier: journal
+      name: Journal
+      pageRef: /posts/
+      weight: 1
+    - identifier: about
+      name: About
+      pageRef: /about/
+      weight: 2
+    - name: Search
+      weight: 3
+      params:
+        type: search
+    - name: Language
+      weight: 4
+      params:
+        type: language-switch
+    - name: Theme
+      weight: 5
+      params:
+        type: theme-toggle
+
+# Só tags (sem categories). Títulos de lista sem capitalização automática: #kotlin, não #Kotlin.
+taxonomies:
+  tag: tags
+capitalizeListTitles: false
+
+# RSS: um feed por idioma (/index.xml e /en/index.xml), com os posts (params.rss.sections do Hextra,
+# padrão "blog"). O feed de seção do Hextra filtra por Type == nome da seção e sairia vazio para
+# /posts/ (type: blog), então a seção não gera RSS.
+outputs:
+  section: [html]
+
+# Data de última modificação via Git (o CI faz checkout com fetch-depth: 0)
+enableGitInfo: true
+
+module:
+  imports:
+    - path: github.com/imfing/hextra
+
+markup:
+  highlight:
+    # Classes CSS em vez de cores inline: as cores vêm de assets/css/custom.css
+    noClasses: false
+
+# Lista de posts (/posts/ e /tags/<tag>/): pagina a partir de 50 entradas
+pagination:
+  pagerSize: 50
+
+# Posts relacionados (ide/related.html): tags pesam mais que a proximidade de data
+related:
+  includeNewer: true
+  threshold: 80
+  toLower: true
+  indices:
+    - name: tags
+      weight: 100
+    - name: date
+      weight: 10
 
 params:
   # Versão do site. Alterada só por scripts/gitflow.sh (release/hotfix); lida pelas Actions.
   version: 0.0.0 # x-release-version
+  theme:
+    default: dark
+    displayToggle: true
+  # Layout IDE (layouts/_partials/ide/*)
+  ide:
+    # Link "Markdown" do post: repoURL + caminho do arquivo dentro de content/
+    repoURL: https://github.com/chrislucas/clks-site/blob/main/lks-blog/content
+    # Branch mostrado na barra de status
+    branch: main
+    # Abas do editor. `key` é o valor de activeTab que cada template passa para ide/shell.html
+    tabs:
+      - { key: developer, name: Developer.kt, url: / }
+      - { key: journal, name: Journal.md, url: /posts/ }
+      - { key: readme, name: README.md, url: /about/ }

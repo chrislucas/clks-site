@@ -1,0 +1,20 @@
+{{- /*
+  Barra de status: branch, versão do site (params.version), hash do último commit da página
+  (GitInfo, quando existe), posição decorativa, encoding e tipo do arquivo.
+*/ -}}
+{{- $page := .page -}}
+<section class="ide-statusbar" aria-label="{{ T "ideStatusBar" }}">
+  <span class="ide-status-item ide-status-branch">
+    <span aria-hidden="true">⎇</span> {{ site.Params.ide.branch | default "main" }} <span class="ide-status-ok" aria-hidden="true">✓</span>
+  </span>
+  {{- with site.Params.version }}
+  <span class="ide-status-item">v{{ . }}</span>
+  {{- end }}
+  {{- with $page.GitInfo }}
+  <span class="ide-status-item ide-status-hash" title="{{ .Subject }}">{{ .AbbreviatedHash }}</span>
+  {{- end }}
+  <span class="ide-status-spacer"></span>
+  <span class="ide-status-item" aria-hidden="true">Ln 1, Col 1</span>
+  <span class="ide-status-item">UTF-8</span>
+  <span class="ide-status-item">{{ .fileType }}</span>
+</section>

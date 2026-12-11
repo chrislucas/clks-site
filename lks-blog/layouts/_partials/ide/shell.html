@@ -1,0 +1,33 @@
+{{- /*
+  IDE Shell: moldura comum (sidebar + abas + breadcrumb + conteúdo + barra de status).
+
+  Go templates não têm "slots": cada página renderiza o próprio corpo num partial e passa o
+  resultado aqui, em `body`.
+
+  Parâmetros (dict):
+    page       a página atual (.)
+    activeTab  key da aba ativa, conforme params.ide.tabs (developer | journal | readme)
+    path       slice com o caminho mostrado no breadcrumb (ex.: "app" "src" ... "Developer.kt")
+    fileType   tipo mostrado na barra de status (Kotlin | Markdown)
+    body       HTML do conteúdo da página
+
+  `<main id="content">` é obrigatório: o skip link do baseof do Hextra aponta para #content.
+*/ -}}
+{{- $page := .page -}}
+<div class="ide-shell">
+  {{- /* Menu mobile do Hextra (hamburger da navbar). O menu.js do tema exige este container. */ -}}
+  {{- partial "sidebar.html" (dict "context" $page "disableSidebar" true "displayPlaceholder" false) -}}
+  <div class="ide-window">
+    {{- partial "ide/sidebar.html" $page -}}
+    <div class="ide-editor">
+      {{- partial "ide/tabs.html" (dict "page" $page "activeTab" .activeTab) -}}
+      {{- partial "ide/breadcrumb.html" (dict "page" $page "path" .path) -}}
+      <main id="content" class="ide-main" tabindex="-1">
+        {{- partial "custom/page-begin.html" $page -}}
+        {{- .body -}}
+        {{- partial "custom/page-end.html" $page -}}
+      </main>
+    </div>
+    {{- partial "ide/statusbar.html" (dict "page" $page "fileType" .fileType) -}}
+  </div>
+</div>
