@@ -1,0 +1,2 @@
+{{- /* Mês abreviado no idioma do site, sem ponto final (o locale pt-BR gera "dez."). */ -}}
+{{- return strings.TrimSuffix "." (time.Format "Jan" .) -}}

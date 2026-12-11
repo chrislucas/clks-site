@@ -1,0 +1,59 @@
+# Interface strings in English.
+#
+# Hextra's own en.yaml covers the theme keys; only the overrides and the IDE layout keys live here.
+# Keep the IDE keys in sync with i18n/pt-br.yaml.
+
+# ── Hextra overrides ─────────────────────────────────────────────────────────
+# "close" is used by Hextra's search dialog but missing from its own i18n files (v0.13.0)
+close: "Close"
+copyright: "© 2026 lks-blog."
+
+# ── IDE layout ───────────────────────────────────────────────────────────────
+# Frame (sidebar, tabs, status bar)
+ideProject: "Project"
+ideOpenProject: "Open project tree"
+ideTabs: "Open files"
+ideSwitchLanguage: "Ler em português"
+ideBreadcrumb: "File path"
+ideSearchLabel: "Search the blog"
+ideStatusBar: "Status bar"
+
+# Home: Code Card and profile
+illustrativeProfile: "Illustrative profile"
+designPreview: "Design preview"
+upToDate: "Up to date"
+codeCardDoc1: "Build with care. Keep learning."
+codeCardDoc2: "Write about what I learn."
+codeCardJourney: "What I'm studying right now."
+storyBehindCode: "Read the story behind the code"
+aboutTheAuthor: "About the author"
+
+# Journal (post list)
+journal: "Journal"
+about: "About"
+topics: "Topics"
+allTopics: "All topics"
+latestEntry: "Latest entry"
+readEntry: "Read entry"
+allEntries: "All entries"
+publishedEntries: "Published entries"
+emptyJournal: "No entries published yet."
+entries:
+  one: "{{ .Count }} entry"
+  other: "{{ .Count }} entries"
+readingTime:
+  one: "{{ .Count }} min read"
+  other: "{{ .Count }} min read"
+
+# Post page
+backToJournal: "← Journal.md"
+structureToc: "Structure · Table of contents"
+shareEntry: "Share entry"
+copyLink: "Copy link"
+linkCopied: "Link copied!"
+viewSource: "Markdown"
+relatedNotes: "Related notes"
+nextEntry: "Next entry"
+previousEntry: "Previous entry"
+olderEntries: "Older entries"
+newerEntries: "Newer entries"

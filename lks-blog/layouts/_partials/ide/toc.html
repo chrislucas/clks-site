@@ -1,0 +1,11 @@
+{{- /* "Structure · Table of Contents": só aparece com 2 ou mais headings H2/H3. */ -}}
+{{- $count := 0 -}}
+{{- range .Fragments.HeadingsMap -}}
+  {{- if and (ge .Level 2) (le .Level 3) }}{{ $count = add $count 1 }}{{ end -}}
+{{- end -}}
+{{- if ge $count 2 }}
+<aside class="ide-toc" aria-labelledby="ide-toc-title">
+  <p id="ide-toc-title" class="ide-label">{{ T "structureToc" }}</p>
+  {{ replace .TableOfContents `<nav id="TableOfContents">` `<nav id="TableOfContents" aria-labelledby="ide-toc-title">` 1 | safeHTML }}
+</aside>
+{{- end }}

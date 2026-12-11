@@ -1,0 +1,9 @@
+{{- /* Card "Última entrada": recebe o post mais recente. */ -}}
+<section class="ide-latest" aria-labelledby="ide-latest-title">
+  <p class="ide-label">{{ T "latestEntry" }}</p>
+  <h2 id="ide-latest-title" class="ide-latest-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+  <p class="ide-meta">
+    {{ partial "ide/date.html" .Date }} · {{ T "readingTime" .ReadingTime }}
+  </p>
+  <a class="ide-latest-link" href="{{ .RelPermalink }}" aria-label="{{ T "readEntry" }}: {{ .Title }}">{{ T "readEntry" }} <span aria-hidden="true">→</span></a>
+</section>

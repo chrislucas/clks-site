@@ -1,7 +1,10 @@
-# Pasta gerada pelo build do Hugo
-/public/
-/resources/_gen/
+# Saída do build do Hugo (em qualquer pasta, ex.: lks-blog/public)
+public/
+resources/_gen/
 .hugo_build.lock
+# Cópia temporária de módulos (hugo mod vendor)
+_vendor/
 
 # Arquivos de sistema/editor
 .DS_Store
+clks-site.code-workspace

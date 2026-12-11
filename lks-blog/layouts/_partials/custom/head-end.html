@@ -1,0 +1,18 @@
+{{- /*
+  Hook do Hextra (vazio no tema), renderizado no fim do <head>.
+
+  Fonte: preload da JetBrains Mono (static/fonts/, OFL), usada pelo layout IDE (assets/css/custom.css).
+
+  hreflang: o Hextra v0.13.0 não gera. Só sai em páginas traduzidas; x-default aponta para a
+  versão no idioma padrão (pt-br). Language.Locale exige Hugo >= 0.158.
+*/ -}}
+{{- if .IsTranslated }}
+  {{- $defaultLang := (index hugo.Sites 0).Language.Lang }}
+  {{- range .AllTranslations }}
+<link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}" />
+    {{- if eq .Language.Lang $defaultLang }}
+<link rel="alternate" hreflang="x-default" href="{{ .Permalink }}" />
+    {{- end }}
+  {{- end }}
+{{- end }}
+<link rel="preload" href="{{ "fonts/JetBrainsMono-Regular.woff2" | relURL }}" as="font" type="font/woff2" crossorigin />

@@ -1,0 +1,27 @@
+{{- /*
+  Barra de abas. Cada aba é uma página: links de navegação com aria-current, não role="tab".
+  As abas vêm de params.ide.tabs. À direita, link para a tradução da página (quando existe).
+*/ -}}
+{{- $page := .page -}}
+{{- $active := .activeTab -}}
+<nav class="ide-tabbar" aria-label="{{ T "ideTabs" }}">
+  <div class="ide-tabs">
+    <ul>
+      {{- range site.Params.ide.tabs }}
+        {{- $isActive := eq .key $active }}
+        {{- $url := relLangURL (strings.TrimPrefix "/" .url) }}
+      <li>
+        <a class="ide-tab ide-tab--{{ path.Ext .name | strings.TrimPrefix "." }}" href="{{ $url }}"{{ if $isActive }} aria-current="page"{{ end }}>
+          <span class="ide-icon ide-icon--{{ path.Ext .name | strings.TrimPrefix "." }}" aria-hidden="true"></span>{{ .name }}
+        </a>
+      </li>
+      {{- end }}
+    </ul>
+  </div>
+  {{- range $page.Translations }}
+  <a class="ide-tab-lang" href="{{ .RelPermalink }}" hreflang="{{ .Language.Locale }}" lang="{{ .Language.Locale }}">
+    <span class="ide-tab-lang-long">{{ T "ideSwitchLanguage" }}</span>
+    <span class="ide-tab-lang-short" aria-hidden="true">{{ .Language.Lang | upper }}</span>
+  </a>
+  {{- end }}
+</nav>

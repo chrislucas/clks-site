@@ -1,0 +1,12 @@
+{{- /* Breadcrumb em formato de caminho de arquivo. Recebe `path` (slice) do template. */ -}}
+{{- $path := .path | default slice -}}
+{{- with $path }}
+<nav class="ide-breadcrumb" aria-label="{{ T "ideBreadcrumb" }}">
+  <ol>
+    {{- $last := sub (len .) 1 }}
+    {{- range $i, $segment := . }}
+    <li{{ if eq $i $last }} aria-current="page"{{ end }}>{{ $segment }}</li>
+    {{- end }}
+  </ol>
+</nav>
+{{- end }}

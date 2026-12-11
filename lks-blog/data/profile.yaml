@@ -1,0 +1,19 @@
+# Fonte do Code Card e do bloco de perfil da home.
+# Troque os valores abaixo pelos seus: o card é gerado a partir deste arquivo, sem editar template.
+# Campos com {pt-br, en} são traduzidos conforme o idioma da página.
+package: com.seunome            # aparece no topo do código e no bloco de perfil
+name: Seu Nome
+role:
+  pt-br: Engenheiro de Software
+  en: Software Engineer
+bio:
+  pt-br: Escrevo sobre o que aprendo construindo software.
+  en: I write about what I learn while building software.
+platform: Android
+language: Kotlin
+focus: [Clarity, Reliability, Maintainability]   # vira Architecture.Clarity, ...
+topics: [Compose, Coroutines]
+tags: [Android, Kotlin, Compose, Architecture]    # chips do bloco de perfil
+links:
+  github: https://github.com/seu-usuario
+  linkedin: ""
