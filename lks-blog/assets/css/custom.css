@@ -1,0 +1,1216 @@
+/*
+  Layout IDE do lks-blog.
+
+  O Hextra carrega este arquivo depois de variables.css e compiled/main.css (head.html), então as
+  regras daqui vencem as do tema com a mesma especificidade.
+
+  Regras:
+  - Todas as classes têm prefixo .ide- e são CSS puro. O CSS do Hextra é Tailwind compilado (prefixo
+    hx:) e só tem as classes que o próprio tema usa: utilitários novos em template NÃO funcionam.
+  - Cores só via tokens --ide-* e --syn-*. Light em :root, dark em html.dark (classe que o Hextra
+    coloca no <html> e troca no toggle de tema).
+  - Contraste conferido para WCAG AA (4.5:1) contra --ide-bg, --ide-panel e --ide-hover nos dois
+    modos. Paleta dark calibrada com a referência (IntelliJ New UI); ver design.md, "Tokens".
+*/
+
+/* ── Fonte (static/fonts/, licença OFL em static/fonts/JetBrainsMono-OFL.txt) ─────────────── */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/JetBrainsMono-Bold.woff2") format("woff2");
+}
+
+/* ── Tokens ──────────────────────────────────────────────────────────────────────────────── */
+:root {
+  --ide-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Corpo do post em sans (texto longo em mono cansa). Para fidelidade total, use --ide-font-mono. */
+  --ide-font-body: var(--hx-font-sans, ui-sans-serif, system-ui, sans-serif);
+  --ide-radius: 0.5rem;
+  --ide-sidebar-width: 17.5rem;
+  --ide-reading-width: 72ch;
+
+  /* Light */
+  --ide-page: #f0f1f4;
+  --ide-bg: #ffffff;
+  --ide-panel: #f7f8fa;
+  --ide-border: #ebecf0;
+  --ide-fg: #1e1f22;
+  --ide-muted: #5f6370;
+  --ide-accent: #3574f0;
+  --ide-link: #2f5fd0;
+  --ide-hover: #ebecf0;
+  --ide-selected: #d4e2ff;
+  --ide-ok: #067d17;
+  --ide-code-bg: #f7f8fa;
+
+  --syn-keyword: #0033b3;
+  --syn-string: #067d17;
+  --syn-number: #1750eb;
+  --syn-comment: #6b6f77;
+  --syn-annotation: #7a6a0a;
+  --syn-function: #00627a;
+  --syn-type: #1e1f22;
+}
+
+html.dark {
+  --ide-page: #131416;
+  --ide-bg: #1e1f22;
+  --ide-panel: #2b2d30;
+  --ide-border: #393b40;
+  --ide-fg: #bcbec4;
+  --ide-muted: #9da0a8;
+  --ide-accent: #3574f0;
+  --ide-link: #6e9ef8;
+  --ide-hover: #303236;
+  --ide-selected: #2e436e;
+  --ide-ok: #6aab73;
+  --ide-code-bg: #2b2d30;
+
+  --syn-keyword: #cf8e6d;
+  --syn-string: #6aab73;
+  --syn-number: #2aacb8;
+  --syn-comment: #9a9ea5;
+  --syn-annotation: #b3ae60;
+  --syn-function: #56a8f5;
+  --syn-type: #bcbec4;
+}
+
+/* ── Utilitários ─────────────────────────────────────────────────────────────────────────── */
+.ide-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ide-shell :focus-visible {
+  outline: 2px solid var(--ide-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.ide-label {
+  margin: 0;
+  font-family: var(--ide-font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ide-muted);
+}
+
+.ide-meta {
+  margin: 0;
+  font-family: var(--ide-font-mono);
+  font-size: 0.8125rem;
+  color: var(--ide-muted);
+}
+
+.ide-empty {
+  padding: 1.5rem;
+  border: 1px dashed var(--ide-border);
+  border-radius: var(--ide-radius);
+  color: var(--ide-muted);
+  text-align: center;
+}
+
+/* ── Shell: janela da IDE ────────────────────────────────────────────────────────────────── */
+html:has(.ide-shell) body {
+  background: var(--ide-page);
+}
+
+.ide-shell {
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 2rem;
+  font-family: var(--ide-font-mono);
+}
+
+.ide-window {
+  display: grid;
+  grid-template-columns: var(--ide-sidebar-width) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "sidebar editor"
+    "status status";
+  min-height: calc(100vh - var(--hextra-navbar-height, 4rem) - 3rem);
+  border: 1px solid var(--ide-border);
+  border-radius: var(--ide-radius);
+  background: var(--ide-bg);
+  color: var(--ide-fg);
+  overflow: clip;
+}
+
+.ide-editor {
+  grid-area: editor;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ide-main {
+  flex: 1;
+  min-width: 0;
+  padding: 2rem clamp(1rem, 4vw, 3rem) 3rem;
+}
+
+.ide-main:focus {
+  outline: none;
+}
+
+.ide-shell a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ide-shell a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Sidebar (árvore do projeto) ─────────────────────────────────────────────────────────── */
+.ide-sidebar {
+  grid-area: sidebar;
+  min-width: 0;
+  border-right: 1px solid var(--ide-border);
+  background: var(--ide-panel);
+  font-size: 0.8125rem;
+}
+
+.ide-sidebar-summary {
+  display: none;
+}
+
+.ide-tree {
+  position: sticky;
+  top: var(--hextra-navbar-height, 4rem);
+  max-height: calc(100vh - var(--hextra-navbar-height, 4rem));
+  overflow-y: auto;
+  padding: 0.75rem 0.5rem 1.5rem;
+}
+
+.ide-tree-title {
+  margin: 0 0 0.5rem;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ide-muted);
+}
+
+.ide-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ide-tree ul ul {
+  padding-left: 0.875rem;
+}
+
+.ide-tree summary,
+.ide-tree-link {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  min-height: 1.75rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+  font: inherit;
+  color: var(--ide-fg);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.ide-tree summary {
+  list-style: none;
+}
+
+.ide-tree summary::-webkit-details-marker {
+  display: none;
+}
+
+.ide-tree summary::before {
+  content: "›";
+  display: inline-block;
+  width: 0.75rem;
+  flex: none;
+  color: var(--ide-muted);
+  transition: transform 0.15s ease;
+}
+
+.ide-tree details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.ide-tree-file > .ide-tree-link {
+  padding-left: 1.625rem;
+}
+
+.ide-tree summary:hover,
+.ide-tree-link:hover {
+  background: var(--ide-hover);
+  text-decoration: none;
+}
+
+.ide-tree-link[aria-current="page"] {
+  background: var(--ide-selected);
+  font-weight: 700;
+}
+
+.ide-tree-count {
+  color: var(--ide-muted);
+  font-weight: 400;
+}
+
+/* Ícones de arquivo: só forma e cor, nenhum asset externo */
+.ide-icon {
+  display: inline-block;
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 2px;
+  line-height: 1;
+}
+
+.ide-icon--folder {
+  border-radius: 1px 3px 2px 2px;
+  background: #8c95a6;
+  clip-path: polygon(0 12%, 42% 12%, 52% 25%, 100% 25%, 100% 100%, 0 100%);
+}
+
+.ide-icon--package {
+  background: #8c95a6;
+  border-radius: 50%;
+  transform: scale(0.75);
+}
+
+.ide-icon--kt {
+  background: linear-gradient(135deg, #7f52ff 0%, #c711e1 55%, #e44857 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 50%, 100% 100%, 0 100%);
+}
+
+.ide-icon--kts {
+  background: linear-gradient(135deg, #7f52ff, #e44857);
+  border-radius: 50%;
+}
+
+.ide-icon--md {
+  background: #4a8cd8;
+}
+
+.ide-icon--dir {
+  background: #c9a227;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+}
+
+.ide-icon--xml {
+  background: #e8833a;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* No desktop a árvore fica sempre aberta: o <summary> some e o conteúdo é mostrado mesmo com o
+   <details> fechado (::details-content). O ide.js também abre o <details> como fallback. */
+@media (min-width: 768px) {
+  .ide-sidebar::details-content {
+    content-visibility: visible;
+    display: contents;
+  }
+}
+
+/* ── Abas ────────────────────────────────────────────────────────────────────────────────── */
+.ide-tabbar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--ide-border);
+  background: var(--ide-panel);
+}
+
+.ide-tabs {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.ide-tabs ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ide-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.5rem;
+  padding: 0 1rem;
+  border-right: 1px solid var(--ide-border);
+  border-top: 2px solid transparent;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: var(--ide-muted);
+}
+
+.ide-shell .ide-tab:hover {
+  color: var(--ide-fg);
+  background: var(--ide-hover);
+  text-decoration: none;
+}
+
+.ide-tab[aria-current="page"] {
+  border-top-color: var(--ide-accent);
+  background: var(--ide-bg);
+  color: var(--ide-fg);
+  font-weight: 700;
+}
+
+.ide-tab-lang {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: 0 1rem;
+  font-size: 0.75rem;
+  color: var(--ide-link) !important;
+  white-space: nowrap;
+}
+
+.ide-tab-lang-short {
+  display: none;
+}
+
+/* No celular, o link de idioma vira "EN"/"PT-BR" para não espremer as abas */
+@media (max-width: 639px) {
+  .ide-tab-lang {
+    padding: 0 0.75rem;
+  }
+
+  .ide-tab-lang-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .ide-tab-lang-short {
+    display: inline;
+  }
+}
+
+/* ── Breadcrumb ──────────────────────────────────────────────────────────────────────────── */
+.ide-breadcrumb {
+  padding: 0.375rem 1rem;
+  border-bottom: 1px solid var(--ide-border);
+  font-size: 0.75rem;
+  color: var(--ide-muted);
+}
+
+.ide-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ide-breadcrumb li + li::before {
+  content: "›";
+  padding: 0 0.5rem;
+}
+
+.ide-breadcrumb [aria-current="page"] {
+  color: var(--ide-fg);
+}
+
+/* ── Barra de status ─────────────────────────────────────────────────────────────────────── */
+.ide-statusbar {
+  grid-area: status;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.25rem;
+  padding: 0.25rem 1rem;
+  border-top: 1px solid var(--ide-border);
+  background: var(--ide-panel);
+  font-size: 0.75rem;
+  color: var(--ide-muted);
+}
+
+.ide-status-spacer {
+  flex: 1;
+}
+
+.ide-status-ok {
+  color: var(--ide-ok);
+}
+
+/* ── Home: Code Card ─────────────────────────────────────────────────────────────────────── */
+.ide-home {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 56rem;
+}
+
+.ide-card {
+  border: 1px solid var(--ide-border);
+  border-radius: var(--ide-radius);
+  background: var(--ide-bg);
+  overflow: hidden;
+}
+
+.ide-card-header,
+.ide-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: var(--ide-panel);
+  font-size: 0.75rem;
+  color: var(--ide-muted);
+}
+
+.ide-card-header {
+  border-bottom: 1px solid var(--ide-border);
+}
+
+.ide-card-footer {
+  justify-content: space-between;
+  border-top: 1px solid var(--ide-border);
+}
+
+.ide-card-dots {
+  display: inline-flex;
+  gap: 0.375rem;
+}
+
+.ide-card-dots span {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--ide-border);
+}
+
+.ide-card-title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ide-fg);
+}
+
+.ide-card-meta {
+  margin-left: auto;
+}
+
+.ide-card-status {
+  color: var(--ide-ok);
+}
+
+.ide-card-code {
+  overflow-x: auto;
+}
+
+.ide-card-code .lntable {
+  overflow: visible;
+}
+
+/* Rola na horizontal sem quebrar linhas de código */
+.ide-card-code .highlight,
+.ide-card-code .chroma,
+.ide-card-code .lntable {
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ide-card-code pre {
+  margin: 0;
+  padding: 1rem 0;
+  background: transparent !important;
+  font-family: var(--ide-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: pre;
+}
+
+.ide-card-code .lntd:first-child pre {
+  padding-right: 0;
+}
+
+.ide-card-code .lntd:last-child pre {
+  padding-left: 1rem;
+  padding-right: 1.5rem;
+}
+
+.ide-story {
+  margin: -1rem 0 0;
+  font-size: 0.8125rem;
+}
+
+.ide-shell .ide-story a,
+.ide-shell .ide-section-links a,
+.ide-shell .ide-profile-links a,
+.ide-shell .ide-latest-link,
+.ide-shell .ide-back,
+.ide-shell .ide-pager a {
+  color: var(--ide-link);
+}
+
+/* ── Home: perfil e última entrada ───────────────────────────────────────────────────────── */
+.ide-home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.ide-profile,
+.ide-latest {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--ide-border);
+  border-radius: var(--ide-radius);
+  background: var(--ide-panel);
+}
+
+.ide-profile p,
+.ide-latest p {
+  margin: 0;
+}
+
+.ide-profile-package {
+  font-size: 0.75rem;
+  color: var(--ide-muted);
+}
+
+.ide-kw {
+  color: var(--syn-keyword);
+}
+
+.ide-profile-name,
+.ide-latest-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.ide-profile-role {
+  font-size: 0.875rem;
+  color: var(--syn-string);
+}
+
+.ide-profile-bio {
+  font-family: var(--ide-font-body);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.ide-chips,
+.ide-tags,
+.ide-profile-links,
+.ide-section-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ide-chips {
+  gap: 0.375rem;
+}
+
+.ide-chip {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--ide-border);
+  border-radius: 999px;
+  background: var(--ide-bg);
+  font-size: 0.75rem;
+}
+
+.ide-profile-links {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.ide-latest-link {
+  margin-top: auto;
+  font-size: 0.8125rem;
+}
+
+/* ── Seções e listas de posts ────────────────────────────────────────────────────────────── */
+.ide-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--ide-border);
+}
+
+.ide-section-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ide-section-links {
+  font-size: 0.8125rem;
+}
+
+.ide-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ide-row {
+  position: relative;
+  border-radius: 0.25rem;
+}
+
+.ide-row:hover {
+  background: var(--ide-hover);
+}
+
+.ide-shell .ide-row a.ide-stretched:hover {
+  text-decoration: none;
+}
+
+/* O link do título cobre o item inteiro; tags ficam por cima (z-index). */
+.ide-stretched::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.ide-row--compact {
+  display: grid;
+  grid-template-columns: 3.25rem 7rem minmax(0, 1fr) auto 1rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem;
+  font-size: 0.875rem;
+}
+
+.ide-row-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+
+.ide-row-day {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.ide-row-month {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  color: var(--ide-muted);
+}
+
+.ide-row-tag {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: var(--syn-annotation);
+}
+
+.ide-row-title {
+  font-weight: 700;
+}
+
+.ide-row-time {
+  font-size: 0.75rem;
+  color: var(--ide-muted);
+  white-space: nowrap;
+}
+
+.ide-row-arrow {
+  color: var(--ide-muted);
+}
+
+.ide-row--compact:hover .ide-row-arrow {
+  color: var(--ide-link);
+}
+
+.ide-row--full {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1rem 0.75rem;
+  border-bottom: 1px solid var(--ide-border);
+}
+
+.ide-row--full .ide-row-title {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+.ide-row-desc {
+  margin: 0;
+  max-width: var(--ide-reading-width);
+  font-family: var(--ide-font-body);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.ide-tags {
+  position: relative;
+  z-index: 1;
+  font-size: 0.8125rem;
+}
+
+.ide-shell .ide-tag {
+  color: var(--syn-annotation);
+}
+
+.ide-topic-list .ide-tag {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ide-tag[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 639px) {
+  .ide-row--compact {
+    grid-template-columns: 2.75rem minmax(0, 1fr) 1rem;
+    grid-template-areas:
+      "date title arrow"
+      "date meta arrow";
+    row-gap: 0.125rem;
+  }
+
+  .ide-row--compact .ide-row-date { grid-area: date; }
+  .ide-row--compact .ide-row-title { grid-area: title; }
+  .ide-row--compact .ide-row-arrow { grid-area: arrow; }
+  .ide-row--compact .ide-row-tag { grid-area: meta; }
+  .ide-row--compact .ide-row-time { display: none; }
+}
+
+/* ── Journal (/posts/, /tags/) ───────────────────────────────────────────────────────────── */
+.ide-journal {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 56rem;
+}
+
+.ide-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ide-page-title,
+.ide-post-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.ide-page-desc,
+.ide-post-desc {
+  margin: 0;
+  max-width: var(--ide-reading-width);
+  font-family: var(--ide-font-body);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--ide-muted);
+}
+
+.ide-year-title {
+  margin: 0 0 0.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--ide-border);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ide-topic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ide-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
+}
+
+/* ── Post ────────────────────────────────────────────────────────────────────────────────── */
+.ide-post {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: calc(var(--ide-reading-width) + 4rem);
+}
+
+.ide-post-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ide-back {
+  align-self: flex-start;
+  font-size: 0.8125rem;
+}
+
+.ide-byline {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ide-muted);
+}
+
+.ide-toc {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--ide-border);
+  border-left: 3px solid var(--ide-accent);
+  border-radius: var(--ide-radius);
+  background: var(--ide-panel);
+  font-size: 0.875rem;
+}
+
+.ide-toc ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1rem;
+  list-style: none;
+}
+
+.ide-toc ul ul {
+  margin-top: 0.25rem;
+}
+
+.ide-toc li {
+  margin: 0.25rem 0;
+}
+
+.ide-toc li::before {
+  content: "# ";
+  color: var(--ide-muted);
+}
+
+/* Corpo do post: tipografia do Hextra (.content), em sans e com largura de leitura */
+.ide-post-body {
+  max-width: var(--ide-reading-width);
+  font-family: var(--ide-font-body);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.ide-shell .ide-post-body a {
+  color: var(--ide-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ide-post-body :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--ide-border);
+  border-radius: 0.25rem;
+  background: var(--ide-code-bg);
+  font-family: var(--ide-font-mono);
+  font-size: 0.875em;
+}
+
+/* Blocos de código do Markdown (render hook do Hextra) com legenda de arquivo estilo aba */
+.ide-post-body .hextra-code-block {
+  margin-top: 1.5rem;
+}
+
+.ide-post-body .hextra-code-block pre {
+  border: 1px solid var(--ide-border);
+  background: var(--ide-code-bg) !important;
+  font-family: var(--ide-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.ide-post-body .hextra-code-filename {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: auto;
+  max-width: 100%;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--ide-border);
+  border-bottom: 0;
+  border-top: 2px solid var(--ide-accent);
+  border-radius: var(--ide-radius) var(--ide-radius) 0 0;
+  background: var(--ide-bg);
+  font-family: var(--ide-font-mono);
+  font-size: 0.75rem;
+  color: var(--ide-fg);
+}
+
+.ide-post-body .hextra-code-filename + div pre {
+  border-top-left-radius: 0;
+}
+
+.ide-post-body table {
+  font-size: 0.9375rem;
+}
+
+.ide-share ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ide-share li[hidden] {
+  display: none;
+}
+
+.ide-button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--ide-border);
+  border-radius: 0.25rem;
+  background: var(--ide-panel);
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--ide-fg);
+  cursor: pointer;
+}
+
+.ide-shell .ide-button:hover {
+  background: var(--ide-hover);
+  text-decoration: none;
+}
+
+.ide-share,
+.ide-related {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--ide-border);
+}
+
+.ide-related .ide-rows {
+  margin-top: 0.5rem;
+}
+
+.ide-entry-nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+
+.ide-entry-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem;
+  border: 1px solid var(--ide-border);
+  border-radius: var(--ide-radius);
+}
+
+.ide-entry-link--next {
+  text-align: right;
+  grid-column: -2;
+}
+
+.ide-shell .ide-entry-link:hover {
+  background: var(--ide-hover);
+  text-decoration: none;
+}
+
+.ide-entry-title {
+  font-weight: 700;
+}
+
+/* ── Syntax highlighting (Chroma → tokens --syn-*) ───────────────────────────────────────── */
+/* As regras do Hextra são .dark .highlight .chroma .k (4 classes). Aqui também são 4 (o seletor de
+   atributo conta como classe), e este arquivo carrega depois: vale o nosso, nos dois modos. */
+.ide-syntax .highlight .chroma [class] {
+  color: var(--syn-type);
+  font-weight: 400;
+  font-style: normal;
+  background: transparent;
+}
+
+.ide-syntax .highlight .chroma .k,
+.ide-syntax .highlight .chroma .kc,
+.ide-syntax .highlight .chroma .kd,
+.ide-syntax .highlight .chroma .kn,
+.ide-syntax .highlight .chroma .kp,
+.ide-syntax .highlight .chroma .kr,
+.ide-syntax .highlight .chroma .kt,
+.ide-syntax .highlight .chroma .ow {
+  color: var(--syn-keyword);
+}
+
+.ide-syntax .highlight .chroma .s,
+.ide-syntax .highlight .chroma .s1,
+.ide-syntax .highlight .chroma .s2,
+.ide-syntax .highlight .chroma .sa,
+.ide-syntax .highlight .chroma .sb,
+.ide-syntax .highlight .chroma .sc,
+.ide-syntax .highlight .chroma .dl,
+.ide-syntax .highlight .chroma .se,
+.ide-syntax .highlight .chroma .sh,
+.ide-syntax .highlight .chroma .si,
+.ide-syntax .highlight .chroma .sr,
+.ide-syntax .highlight .chroma .ss,
+.ide-syntax .highlight .chroma .sx {
+  color: var(--syn-string);
+}
+
+.ide-syntax .highlight .chroma .m,
+.ide-syntax .highlight .chroma .mb,
+.ide-syntax .highlight .chroma .mf,
+.ide-syntax .highlight .chroma .mh,
+.ide-syntax .highlight .chroma .mi,
+.ide-syntax .highlight .chroma .il,
+.ide-syntax .highlight .chroma .mo {
+  color: var(--syn-number);
+}
+
+.ide-syntax .highlight .chroma .c,
+.ide-syntax .highlight .chroma .c1,
+.ide-syntax .highlight .chroma .ch,
+.ide-syntax .highlight .chroma .cm,
+.ide-syntax .highlight .chroma .cp,
+.ide-syntax .highlight .chroma .cpf,
+.ide-syntax .highlight .chroma .cs,
+.ide-syntax .highlight .chroma .sd {
+  color: var(--syn-comment);
+  font-style: italic;
+}
+
+.ide-syntax .highlight .chroma .nd {
+  color: var(--syn-annotation);
+}
+
+.ide-syntax .highlight .chroma .nf,
+.ide-syntax .highlight .chroma .fm {
+  color: var(--syn-function);
+}
+
+.ide-syntax .highlight .chroma .lnt,
+.ide-syntax .highlight .chroma .ln {
+  color: var(--ide-muted);
+  user-select: none;
+}
+
+/* ── Navbar do Hextra como "barra de título" da janela ───────────────────────────────────── */
+html:has(.ide-shell) .hextra-nav-container-blur {
+  background: var(--ide-panel);
+}
+
+/* ── Mobile (<768px): sidebar recolhida, sem rolagem horizontal da página ────────────────── */
+@media (max-width: 767px) {
+  .ide-shell {
+    padding: 0;
+  }
+
+  .ide-window {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "sidebar"
+      "editor"
+      "status";
+    min-height: calc(100vh - var(--hextra-navbar-height, 4rem));
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+
+  .ide-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--ide-border);
+  }
+
+  .ide-sidebar-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .ide-tree {
+    position: static;
+    max-height: 60vh;
+    padding-top: 0;
+  }
+
+  .ide-tree-title {
+    display: none;
+  }
+
+  .ide-main {
+    padding: 1.5rem 1rem 2.5rem;
+  }
+
+  .ide-status-item[aria-hidden="true"] {
+    display: none;
+  }
+}
+
+/* ── Movimento reduzido ──────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

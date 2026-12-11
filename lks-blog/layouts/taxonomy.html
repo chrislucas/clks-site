@@ -1,0 +1,9 @@
+{{- /* /tags/: lista de tópicos (entrada "topics" da árvore). */ -}}
+{{ define "main" }}
+  {{- partial "ide/shell.html" (dict
+      "page" .
+      "activeTab" "journal"
+      "path" (slice site.Title "journal" "topics")
+      "fileType" "Markdown"
+      "body" (partial "ide/topics-body.html" .)) -}}
+{{ end }}

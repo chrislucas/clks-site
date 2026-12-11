@@ -1,0 +1,19 @@
+{{- /*
+  Compartilhar: copiar link (botão só aparece se o ide.js carregar e houver navigator.clipboard),
+  LinkedIn, X e o markdown fonte no GitHub (params.ide.repoURL + caminho do arquivo).
+  Não passe .Permalink por urlquery: o html/template já codifica valores dentro de query string.
+*/ -}}
+<section class="ide-share" aria-labelledby="ide-share-title">
+  <h2 id="ide-share-title" class="ide-label">{{ T "shareEntry" }}</h2>
+  <ul>
+    <li hidden data-ide-copy-item>
+      <button type="button" class="ide-button" data-ide-copy="{{ .Permalink }}" data-ide-copied="{{ T "linkCopied" }}">{{ T "copyLink" }}</button>
+    </li>
+    <li><a class="ide-button" href="https://www.linkedin.com/sharing/share-offsite/?url={{ .Permalink }}" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+    <li><a class="ide-button" href="https://x.com/intent/post?url={{ .Permalink }}&amp;text={{ .Title }}" target="_blank" rel="noopener noreferrer">X</a></li>
+    {{- with site.Params.ide.repoURL }}{{ with $.File }}
+    <li><a class="ide-button" href="{{ strings.TrimSuffix "/" site.Params.ide.repoURL }}/{{ .Path | replaceRE `\\` "/" }}" target="_blank" rel="noopener noreferrer">{{ T "viewSource" }}</a></li>
+    {{- end }}{{ end }}
+  </ul>
+  <p class="ide-sr-only" role="status" aria-live="polite" data-ide-copy-status></p>
+</section>

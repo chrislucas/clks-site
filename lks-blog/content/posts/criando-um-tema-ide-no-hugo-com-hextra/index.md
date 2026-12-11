@@ -152,17 +152,22 @@ variáveis CSS e trocar o conjunto conforme a classe:
 ```css {filename="assets/css/custom.css"}
 :root {
   --ide-bg: #ffffff; --ide-panel: #f7f8fa; --ide-border: #ebecf0;
-  --ide-fg: #1e1f22; --ide-muted: #6c707e;
-  --syn-keyword: #0033b3; --syn-string: #067d17; --syn-comment: #8c8c8c;
-  --syn-annotation: #9e880d; --syn-function: #00627a;
+  --ide-fg: #1e1f22; --ide-muted: #5f6370; --ide-link: #2f5fd0;
+  --syn-keyword: #0033b3; --syn-string: #067d17; --syn-comment: #6b6f77;
+  --syn-annotation: #7a6a0a; --syn-function: #00627a;
 }
 html.dark {
   --ide-bg: #1e1f22; --ide-panel: #2b2d30; --ide-border: #393b40;
-  --ide-fg: #dfe1e5; --ide-muted: #868a91;
-  --syn-keyword: #cf8e6d; --syn-string: #6aab73; --syn-comment: #7a7e85;
+  --ide-fg: #bcbec4; --ide-muted: #9da0a8; --ide-link: #6e9ef8;
+  --syn-keyword: #cf8e6d; --syn-string: #6aab73; --syn-comment: #9a9ea5;
   --syn-annotation: #b3ae60; --syn-function: #56a8f5;
 }
 ```
+
+As cores partem da paleta do IntelliJ New UI, mas algumas foram escurecidas (no claro) ou clareadas
+(no escuro) para passar no contraste WCAG AA, de 4.5:1. O cinza de comentário do IntelliJ claro
+(`#8c8c8c`), por exemplo, fica em 3.4:1 sobre branco. Confira cada par texto/fundo num verificador
+de contraste antes de fechar a paleta.
 
 ```yaml {filename="hugo.yaml"}
 params:
@@ -174,122 +179,130 @@ params:
 
 O card da home é um trecho de Kotlin que descreve o autor. Eu não queria digitar esse código no
 template, porque cada mudança de cargo ou de tópico viraria uma edição de HTML. Então os dados
-ficam num YAML:
+ficam num YAML. Os campos que mudam com o idioma são mapas `{pt-br, en}`:
 
 ```yaml {filename="data/profile.yaml"}
 package: com.seunome
 name: Seu Nome
-role: Engenheiro de Software
+role:
+  pt-br: Engenheiro de Software
+  en: Software Engineer
 platform: Android
 language: Kotlin
 focus: [Clarity, Reliability, Maintainability]
 topics: [Compose, Coroutines]
 ```
 
-Um partial monta a string Kotlin e entrega para o Chroma, o highlighter embutido no Hugo. Tudo
-acontece no build, sem nenhum JavaScript no navegador:
+Um partial monta a string Kotlin e a **devolve** com `return`, sem imprimir nada. Os comentários
+KDoc vêm do i18n, então o card fala o idioma da página:
 
-```go-html-template {filename="layouts/_partials/ide/code-card.html"}
+```go-html-template {filename="layouts/_partials/ide/developer-source.html"}
 {{- $p := hugo.Data.profile -}}
+{{- $role := index $p.role site.Language.Lang -}}
 {{- $focus := slice -}}
 {{- range $p.focus }}{{ $focus = $focus | append (printf "            Architecture.%s," .) }}{{ end -}}
-{{- $topics := slice -}}
-{{- range $p.topics }}{{ $topics = $topics | append (printf "%q" .) }}{{ end -}}
-{{- $src := printf `package %s
+{{- $lines := slice
+  (printf "package %s" $p.package)
+  ""
+  "/**"
+  (printf " * %s" (T "codeCardDoc1"))
+  " */"
+  "@Composable"
+  "fun Developer() {"
+  (printf "    val name = %q" $p.name)
+  (printf "    val role = %q" $role)
+  "    Engineering("
+  "        focus = listOf("
+-}}
+{{- $lines = $lines | append $focus -}}
+{{- $lines = $lines | append (slice "        )," "    )" "}") -}}
+{{- return delimit $lines "\n" -}}
+```
 
-import engineering.Architecture
-import kotlin.time.Lifetime
+Outro partial entrega essa string para o Chroma, o highlighter embutido no Hugo. Tudo acontece no
+build, sem nenhum JavaScript no navegador:
 
-@Composable
-fun Developer() {
-    val name = %q
-    val role = %q
-
-    Engineering(
-        platform = %q,
-        language = %q,
-        focus = listOf(
-%s
-        ),
-    )
-
-    Journal(
-        topics = listOf(%s),
-        learning = Lifetime.ONGOING,
-    )
-}` $p.package $p.name $p.role $p.platform $p.language (delimit $focus "\n") (delimit $topics ", ") -}}
-<figure class="ide-card">
-  <figcaption class="ide-card__header">Developer.kt · {{ $p.language }}</figcaption>
-  <p class="ide-sr-only">{{ $p.name }}, {{ $p.role }}</p>
-  {{ transform.Highlight $src "kotlin" "lineNos=table,noClasses=false" }}
-</figure>
+```go-html-template {filename="layouts/_partials/ide/code-card.html"}
+{{- $src := partial "ide/developer-source.html" . -}}
+{{- $code := transform.Highlight $src "kotlin" "lineNos=table" -}}
+{{- /* 1ª coluna = números de linha: fora do leitor de tela */ -}}
+{{- $code = replace $code `<td class="lntd">` `<td class="lntd" aria-hidden="true">` 1 -}}
+<section class="ide-card ide-syntax" aria-labelledby="ide-card-title">
+  <header class="ide-card-header">
+    <h2 id="ide-card-title">Developer</h2>
+  </header>
+  <p class="ide-sr-only">{{ hugo.Data.profile.name }}</p>
+  <div class="ide-card-code" tabindex="0" role="region" aria-label="Developer.kt">
+    {{- $code | safeHTML -}}
+  </div>
+</section>
 ```
 
 Alguns detalhes:
 
-- **Strings com crase** (`` `...` ``) podem ocupar várias linhas em Go templates. É assim que o
-  código Kotlin fica legível dentro do template.
+- **Uma linha por item de `slice`**, juntadas com `delimit`. Dá para usar uma string com crase
+  (`` `...` ``) e `printf`, mas com muitos `%q` fica difícil saber qual valor vai em qual lugar.
 - **`%q`** coloca aspas e escapa o valor. Se o nome tiver aspas, o Kotlin gerado continua válido.
 - **`hugo.Data` em vez de `site.Data`.** O `site.Data` foi descontinuado no Hugo v0.156.0. Se você
   usa `--panicOnWarning` no CI (seção 7), um aviso de descontinuação pode derrubar o build.
-- **`noClasses=false`** faz o Chroma gerar classes (`.k`, `.s`, `.nd`…) em vez de cores inline. As
-  cores ficam no meu CSS e respondem ao modo escuro.
-- **`ide-sr-only`** dá aos leitores de tela um resumo em texto. A tabela com números de linha não
-  faz sentido lida em voz alta.
+- **`markup.highlight.noClasses: false`** no `hugo.yaml` faz o Chroma gerar classes (`.k`, `.s2`,
+  `.nd`…) em vez de cores inline. As cores ficam no meu CSS e respondem ao modo escuro.
+- **`ide-sr-only`** dá aos leitores de tela um resumo em texto. A coluna de números de linha recebe
+  `aria-hidden`, porque "um, dois, três" lido em voz alta não ajuda ninguém.
+- **`tabindex="0"` na área que rola.** Código largo rola na horizontal. Sem foco por teclado, quem
+  não usa mouse não consegue rolar.
 
-A home sobrescrita define o bloco `main` e não esquece o `id="content"`:
+A home sobrescrita define o bloco `main`. A moldura da IDE fica num partial `ide/shell.html`, que
+recebe o corpo da página pronto e tem o `<main id="content">` que o skip link do Hextra procura:
 
 ```go-html-template {filename="layouts/home.html"}
 {{ define "main" }}
-  <div class="ide-page">
-    <main id="content" class="ide-editor">
-      {{ partial "ide/code-card.html" . }}
-      <div class="content">{{ .Content }}</div>
-    </main>
-  </div>
+  {{- partial "ide/shell.html" (dict
+      "page" .
+      "activeTab" "developer"
+      "path" (slice "app" "src" "main" "kotlin" "Developer.kt")
+      "fileType" "Kotlin"
+      "body" (partial "ide/home-body.html" .)) -}}
 {{ end }}
 ```
 
-Falta ligar as classes do Chroma às variáveis de cor:
+Falta ligar as classes do Chroma às variáveis de cor. Aqui tem uma pegadinha de especificidade: o
+Hextra já pinta o código com seletores como `.dark .highlight .chroma .k`, que têm **quatro**
+classes. Um `.ide-card .chroma .k` (três) perde, mesmo vindo depois. O meu seletor também precisa
+de quatro, e aí vence por ser declarado por último:
 
 ```css {filename="assets/css/custom.css (continuação)"}
-.ide-page { max-width: var(--hextra-max-page-width); margin: 0 auto; padding: 1.5rem; }
+/* Zera as cores do tema ([class] conta como uma classe: 4 no total) */
+.ide-syntax .highlight .chroma [class] { color: var(--syn-type); font-weight: 400; }
 
-.ide-card {
-  background: var(--ide-bg); color: var(--ide-fg);
-  border: 1px solid var(--ide-border); border-radius: 8px;
-  overflow-x: auto;                       /* código longo rola, não quebra */
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-}
-.ide-card__header {
-  background: var(--ide-panel); color: var(--ide-muted);
-  padding: .5rem 1rem; font-size: .8rem; border-bottom: 1px solid var(--ide-border);
-}
-.ide-card .chroma { background: transparent; color: var(--ide-fg); }
-.ide-card .chroma .lnt { color: var(--ide-muted); }               /* números de linha */
-.ide-card .chroma .k  { color: var(--syn-keyword); }              /* package, fun, val */
-.ide-card .chroma .s2 { color: var(--syn-string); }
-.ide-card .chroma .nd { color: var(--syn-annotation); }           /* @Composable */
-.ide-card .chroma .nf { color: var(--syn-function); }             /* Developer */
+.ide-syntax .highlight .chroma .k,
+.ide-syntax .highlight .chroma .kd   { color: var(--syn-keyword); }    /* package, fun, val */
+.ide-syntax .highlight .chroma .s2   { color: var(--syn-string); }
+.ide-syntax .highlight .chroma .cm,
+.ide-syntax .highlight .chroma .c1   { color: var(--syn-comment); font-style: italic; }
+.ide-syntax .highlight .chroma .nd   { color: var(--syn-annotation); } /* @Composable */
+.ide-syntax .highlight .chroma .nf   { color: var(--syn-function); }   /* Developer */
+.ide-syntax .highlight .chroma .lnt  { color: var(--ide-muted); }      /* números de linha */
 
-.ide-sr-only {
-  position: absolute; width: 1px; height: 1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
-}
+.ide-card-code { overflow-x: auto; }   /* código longo rola, não quebra */
+.ide-card-code pre { white-space: pre; font-family: "JetBrains Mono", ui-monospace, monospace; }
 ```
+
+A mesma classe `.ide-syntax` vai no corpo dos posts, então os blocos de código do Markdown usam as
+mesmas cores do card.
 
 Para descobrir quais classes o Chroma gera para cada linguagem, rode `hugo` e procure no HTML de
 `public/index.html`. Para Kotlin aparecem `k` (palavras-chave), `nd` (anotações), `nf` (nome de
-função) e `s2` (strings), entre outras.
+função), `s2` (strings) e `cm` (comentário de bloco), entre outras.
 
 Depois de `hugo server`, a home mostra:
 
 ```kotlin {filename="Developer.kt (renderizado)"}
 package com.seunome
 
-import engineering.Architecture
-import kotlin.time.Lifetime
-
+/**
+ * Construir com cuidado. Aprender sempre.
+ */
 @Composable
 fun Developer() {
     val name = "Seu Nome"

@@ -1,0 +1,12 @@
+{{- /* Corpo da página de post. */ -}}
+<article class="ide-post">
+  {{- partial "ide/post-header.html" . }}
+  {{- partial "ide/toc.html" . }}
+  <div class="content ide-post-body ide-syntax">
+    {{- partial "custom/content-begin.html" . -}}
+    {{- .Content -}}
+    {{- partial "custom/content-end.html" . -}}
+  </div>
+  {{- partial "ide/share.html" . }}
+  {{- partial "ide/related.html" . }}
+</article>

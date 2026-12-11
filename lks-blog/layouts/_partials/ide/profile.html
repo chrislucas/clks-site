@@ -1,0 +1,29 @@
+{{- /* Bloco de perfil da home: pacote, nome, cargo, bio, tags e link para a página sobre. */ -}}
+{{- $p := hugo.Data.profile -}}
+{{- $lang := site.Language.Lang -}}
+<section class="ide-profile" aria-labelledby="ide-profile-name">
+  <p class="ide-profile-package"><span class="ide-kw">package</span> {{ $p.package }}</p>
+  <h2 id="ide-profile-name" class="ide-profile-name">{{ $p.name }}</h2>
+  <p class="ide-profile-role">{{ partial "ide/localized.html" (dict "value" $p.role "lang" $lang) }}</p>
+  {{- with partial "ide/localized.html" (dict "value" $p.bio "lang" $lang) }}
+  <p class="ide-profile-bio">{{ . }}</p>
+  {{- end }}
+  {{- with $p.tags }}
+  <ul class="ide-chips">
+    {{- range . }}
+    <li class="ide-chip">{{ . }}</li>
+    {{- end }}
+  </ul>
+  {{- end }}
+  <ul class="ide-profile-links">
+    {{- with site.GetPage "/about" }}
+    <li><a href="{{ .RelPermalink }}">{{ T "aboutTheAuthor" }} <span aria-hidden="true">→</span></a></li>
+    {{- end }}
+    {{- with $p.links.github }}
+    <li><a href="{{ . }}" rel="me noopener" target="_blank">GitHub</a></li>
+    {{- end }}
+    {{- with $p.links.linkedin }}
+    <li><a href="{{ . }}" rel="me noopener" target="_blank">LinkedIn</a></li>
+    {{- end }}
+  </ul>
+</section>

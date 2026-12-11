@@ -1,0 +1,97 @@
+{{- /*
+  Árvore "Project". Pastas em <details>, que abrem e fecham sem JS.
+
+  No mobile (<768px) a árvore inteira fica recolhida no <details class="ide-sidebar">. No desktop o
+  CSS esconde o <summary> e mostra o conteúdo (::details-content); o ide.js também abre o <details>
+  para navegadores sem suporte a ::details-content.
+*/ -}}
+{{- $page := . -}}
+{{- $profile := hugo.Data.profile -}}
+{{- $current := $page.RelPermalink -}}
+{{- $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+{{- $postsSection := site.GetPage "/posts" -}}
+{{- $tags := site.GetPage "/tags" -}}
+{{- $about := site.GetPage "/about" -}}
+
+<details class="ide-sidebar" data-ide-sidebar>
+  <summary class="ide-sidebar-summary">
+    <span class="ide-icon" aria-hidden="true">▤</span> {{ T "ideProject" }}
+    <span class="ide-sr-only">({{ T "ideOpenProject" }})</span>
+  </summary>
+  <nav class="ide-tree" aria-label="{{ T "ideProject" }}">
+    <p class="ide-tree-title" aria-hidden="true">{{ T "ideProject" }}</p>
+    <ul class="ide-tree-root">
+      <li>
+        <details open>
+          <summary><span class="ide-icon ide-icon--folder" aria-hidden="true"></span>{{ site.Title }}</summary>
+          <ul>
+            <li>
+              <details open>
+                <summary><span class="ide-icon ide-icon--folder" aria-hidden="true"></span>app</summary>
+                <ul>
+                  <li>
+                    <details open>
+                      <summary><span class="ide-icon ide-icon--folder" aria-hidden="true"></span>src/main/kotlin</summary>
+                      <ul>
+                        <li>
+                          <details open>
+                            <summary><span class="ide-icon ide-icon--package" aria-hidden="true"></span>{{ $profile.package }}</summary>
+                            <ul>
+                              {{- template "ide-tree-file" (dict "url" site.Home.RelPermalink "current" $current "name" "Developer.kt" "kind" "kt") }}
+                            </ul>
+                          </details>
+                        </li>
+                      </ul>
+                    </details>
+                  </li>
+                </ul>
+              </details>
+            </li>
+            <li>
+              <details open>
+                <summary>
+                  <span class="ide-icon ide-icon--folder" aria-hidden="true"></span>journal
+                  <span class="ide-tree-count">[{{ T "entries" (len $posts) }}]</span>
+                </summary>
+                <ul>
+                  {{- with $postsSection }}
+                    {{- template "ide-tree-file" (dict "url" .RelPermalink "current" $current "name" "Journal.md" "kind" "md") }}
+                  {{- end }}
+                  {{- range $posts }}
+                    {{- $name := .File.ContentBaseName | default .Slug | default (urlize .Title) }}
+                    {{- template "ide-tree-file" (dict "url" .RelPermalink "current" $current "name" (printf "%s.md" $name) "kind" "md" "title" .Title) }}
+                  {{- end }}
+                </ul>
+              </details>
+            </li>
+            <li class="ide-tree-file">
+              <button type="button" class="ide-tree-link" data-search-open aria-haspopup="dialog" aria-controls="hextra-search-dialog">
+                <span class="ide-icon ide-icon--kts" aria-hidden="true"></span>FindInFiles.kts
+                <span class="ide-sr-only">({{ T "ideSearchLabel" }})</span>
+              </button>
+            </li>
+            {{- with $tags }}
+              {{- template "ide-tree-file" (dict "url" .RelPermalink "current" $current "name" "topics" "kind" "dir" "title" (T "topics")) }}
+            {{- end }}
+            {{- /* Feed da home: o Hextra só põe nele as páginas do tipo blog (params.rss.sections) */ -}}
+            {{- with site.Home.OutputFormats.Get "rss" }}
+              {{- template "ide-tree-file" (dict "url" .RelPermalink "current" $current "name" "rss.xml" "kind" "xml" "title" "RSS") }}
+            {{- end }}
+            {{- with $about }}
+              {{- template "ide-tree-file" (dict "url" .RelPermalink "current" $current "name" "README.md" "kind" "md" "title" (T "about")) }}
+            {{- end }}
+          </ul>
+        </details>
+      </li>
+    </ul>
+  </nav>
+</details>
+
+{{- define "ide-tree-file" -}}
+  {{- $active := eq .url .current }}
+<li class="ide-tree-file">
+  <a class="ide-tree-link" href="{{ .url }}"{{ if $active }} aria-current="page"{{ end }}{{ with .title }} title="{{ . }}"{{ end }}>
+    <span class="ide-icon ide-icon--{{ .kind }}" aria-hidden="true"></span>{{ .name }}
+  </a>
+</li>
+{{- end -}}

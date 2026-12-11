@@ -1,0 +1,27 @@
+{{- /*
+  Code Card da home: Developer.kt com syntax highlighting feito no build (Chroma), sem JS.
+  A coluna de números de linha fica escondida dos leitores de tela; o resumo textual vem antes.
+*/ -}}
+{{- $p := hugo.Data.profile -}}
+{{- $role := partial "ide/localized.html" (dict "value" $p.role "lang" site.Language.Lang) -}}
+{{- $src := partial "ide/developer-source.html" . -}}
+{{- $code := transform.Highlight $src "kotlin" "lineNos=table" -}}
+{{- /* 1ª <td> = números de linha: some do leitor de tela e sai da ordem de tabulação */ -}}
+{{- $code = replace $code `<td class="lntd">` `<td class="lntd" aria-hidden="true">` 1 -}}
+{{- /* Quem rola é .ide-card-code (focável); os <pre> do Chroma não precisam de tabindex */ -}}
+{{- $code = replace $code `<pre tabindex="0" class="chroma">` `<pre class="chroma">` -}}
+<section class="ide-card ide-syntax" aria-labelledby="ide-card-title">
+  <header class="ide-card-header">
+    <span class="ide-card-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+    <h2 id="ide-card-title" class="ide-card-title">Developer</h2>
+    <span class="ide-card-meta">{{ T "illustrativeProfile" }} · {{ $p.language }}</span>
+  </header>
+  <p class="ide-sr-only">{{ $p.name }}, {{ $role }}.</p>
+  <div class="ide-card-code" tabindex="0" role="region" aria-label="Developer.kt">
+    {{- $code | safeHTML -}}
+  </div>
+  <footer class="ide-card-footer">
+    <span>{{ T "designPreview" }}</span>
+    <span class="ide-card-status"><span aria-hidden="true">✓</span> {{ T "upToDate" }}</span>
+  </footer>
+</section>

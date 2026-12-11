@@ -1,0 +1,47 @@
+{{- /* Corpo da home: Code Card, perfil, última entrada e as 12 entradas mais recentes. */ -}}
+{{- $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+{{- $section := site.GetPage "/posts" -}}
+<div class="ide-home">
+  <h1 class="ide-sr-only">{{ site.Title }}</h1>
+  {{- partial "ide/code-card.html" . }}
+
+  {{- with site.GetPage "/about" }}
+  <p class="ide-story"><a href="{{ .RelPermalink }}">{{ T "storyBehindCode" }} <span aria-hidden="true">→</span></a></p>
+  {{- end }}
+
+  {{- with .Content }}
+  <div class="content ide-home-intro">{{ . }}</div>
+  {{- end }}
+
+  <div class="ide-home-grid">
+    {{- partial "ide/profile.html" . }}
+    {{- with index $posts 0 }}
+      {{- partial "ide/latest-entry.html" . }}
+    {{- end }}
+  </div>
+
+  <section class="ide-journal-home" aria-labelledby="ide-journal-title">
+    <header class="ide-section-header">
+      <h2 id="ide-journal-title" class="ide-section-title">
+        journal/ <span class="ide-tree-count">[{{ T "entries" (len $posts) }}]</span>
+      </h2>
+      <ul class="ide-section-links">
+        {{- with $section }}
+        <li><a href="{{ .RelPermalink }}">{{ T "allEntries" }} <span aria-hidden="true">→</span></a></li>
+        {{- end }}
+        {{- with site.Home.OutputFormats.Get "rss" }}
+        <li><a href="{{ .RelPermalink }}" type="application/rss+xml">RSS</a></li>
+        {{- end }}
+      </ul>
+    </header>
+    {{- with $posts }}
+    <ol class="ide-rows ide-rows--compact">
+      {{- range first 12 . }}
+        {{- partial "ide/post-row.html" (dict "page" . "variant" "compact") }}
+      {{- end }}
+    </ol>
+    {{- else }}
+    <p class="ide-empty">{{ T "emptyJournal" }}</p>
+    {{- end }}
+  </section>
+</div>

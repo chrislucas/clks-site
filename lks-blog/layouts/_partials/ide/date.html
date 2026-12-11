@@ -1,0 +1,7 @@
+{{- /*
+  Data localizada dentro de <time>: "02 dez 2026" (pt-br) / "02 Dec 2026" (en).
+  O mês vem de ide/month.html, que tira o ponto da abreviação do pt-BR ("dez." -> "dez").
+*/ -}}
+{{- with . -}}
+<time datetime="{{ .Format "2006-01-02" }}">{{ .Format "02" }} {{ partial "ide/month.html" . }} {{ .Format "2006" }}</time>
+{{- end -}}

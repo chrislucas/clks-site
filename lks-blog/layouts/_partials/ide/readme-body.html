@@ -1,0 +1,14 @@
+{{- /* Corpo de páginas avulsas em Markdown (ex.: /about/ = README.md). */ -}}
+<article class="ide-post">
+  <header class="ide-post-header">
+    <h1 class="ide-post-title">{{ .Title }}</h1>
+    {{- with .Description }}
+    <p class="ide-post-desc">{{ . }}</p>
+    {{- end }}
+  </header>
+  <div class="content ide-post-body ide-syntax">
+    {{- partial "custom/content-begin.html" . -}}
+    {{- .Content -}}
+    {{- partial "custom/content-end.html" . -}}
+  </div>
+</article>
