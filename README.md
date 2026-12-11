@@ -12,6 +12,44 @@ O blog tem a aparência de uma IDE aberta:
 
 O site é estático, bilíngue (português e inglês) e tem modo claro e escuro.
 
+## Prints
+
+> O nome, o cargo e os posts dos prints são conteúdo de exemplo. Os dados reais vêm de
+> `lks-blog/data/profile.yaml` e de `lks-blog/content/`.
+
+**Home (`Developer.kt`), modo escuro:** a árvore do projeto à esquerda, as abas e o perfil do autor
+escrito em Kotlin.
+
+![Home do blog no modo escuro, com a árvore do projeto e o Code Card em Kotlin](docs/images/home-dark.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/home-light.png" alt="Home do blog no modo claro"></td>
+    <td width="50%"><img src="docs/images/journal-dark.png" alt="Lista de posts (Journal.md) agrupada por ano, no modo escuro"></td>
+  </tr>
+  <tr>
+    <td align="center">Home no modo claro</td>
+    <td align="center">Lista de posts (<code>Journal.md</code>), agrupada por ano e com tags</td>
+  </tr>
+</table>
+
+**Post:** índice, legenda com o nome do arquivo nos blocos de código e o texto em largura de leitura.
+
+![Página de post no modo escuro, com índice e bloco de código](docs/images/post-dark.png)
+
+**Celular:** a árvore do projeto fica recolhida no botão "Projeto" e abre ao tocar.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/mobile-home-dark.png" alt="Home no celular, modo escuro" width="280"></td>
+    <td align="center"><img src="docs/images/mobile-tree-light.png" alt="Post no celular, modo claro, com a árvore do projeto aberta" width="280"></td>
+  </tr>
+  <tr>
+    <td align="center">Home, modo escuro</td>
+    <td align="center">Árvore do projeto aberta, modo claro</td>
+  </tr>
+</table>
+
 ## Tecnologias
 
 | Tecnologia | Uso no projeto |
@@ -39,7 +77,7 @@ clks-site/
 │   ├── assets/            # CSS e JS do layout
 │   ├── i18n/              # textos da interface em pt-br e en
 │   └── hugo.yaml          # configuração do site
-├── docs/                  # documentação do projeto
+├── docs/                  # documentação do projeto (images/ tem os prints deste README)
 ├── scripts/gitflow.sh     # cria releases e hotfixes
 └── .github/workflows/     # CI e release
 ```
