@@ -7,3 +7,4 @@ _vendor/
 
 # Arquivos de sistema/editor
 .DS_Store
+clks-site.code-workspace
