@@ -1,6 +1,8 @@
 {{- /*
   Hook do Hextra (vazio no tema), renderizado no fim do <head>.
 
+  Fonte: preload da JetBrains Mono (static/fonts/, OFL), usada pelo layout IDE (assets/css/custom.css).
+
   hreflang: o Hextra v0.13.0 não gera. Só sai em páginas traduzidas; x-default aponta para a
   versão no idioma padrão (pt-br). Language.Locale exige Hugo >= 0.158.
 */ -}}
@@ -13,3 +15,4 @@
     {{- end }}
   {{- end }}
 {{- end }}
+<link rel="preload" href="{{ "fonts/JetBrainsMono-Regular.woff2" | relURL }}" as="font" type="font/woff2" crossorigin />

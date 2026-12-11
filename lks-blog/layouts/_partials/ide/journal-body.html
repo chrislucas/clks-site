@@ -1,0 +1,54 @@
+{{- /*
+  Corpo da lista de posts (/posts/) e das páginas de tag (/tags/<tag>/).
+  Coluna única, agrupada por ano, com linha de tags no topo e paginação (pagination.pagerSize).
+*/ -}}
+{{- $page := . -}}
+{{- $paginator := .Paginate .RegularPages.ByDate.Reverse -}}
+{{- $total := len .RegularPages -}}
+<div class="ide-journal">
+  <header class="ide-page-header">
+    {{- if eq .Kind "term" }}
+    <p class="ide-label">{{ T "topics" }}</p>
+    <h1 class="ide-page-title">#{{ .LinkTitle }}</h1>
+    {{- else }}
+    <h1 class="ide-page-title">{{ .Title }}</h1>
+    {{- end }}
+    {{- with .Description }}
+    <p class="ide-page-desc">{{ . }}</p>
+    {{- end }}
+    <p class="ide-meta">{{ T "publishedEntries" }}: {{ $total }}</p>
+  </header>
+
+  {{- with .Content }}
+  <div class="content">{{ . }}</div>
+  {{- end }}
+
+  {{- partial "ide/topic-line.html" $page }}
+
+  {{- with $paginator.Pages }}
+    {{- range .GroupByDate "2006" }}
+  <section class="ide-year" aria-labelledby="ide-year-{{ .Key }}">
+    <h2 id="ide-year-{{ .Key }}" class="ide-year-title">{{ .Key }} <span class="ide-tree-count">· {{ T "entries" (len .Pages) }}</span></h2>
+    <ol class="ide-rows ide-rows--full">
+      {{- range .Pages }}
+        {{- partial "ide/post-row.html" (dict "page" . "variant" "full") }}
+      {{- end }}
+    </ol>
+  </section>
+    {{- end }}
+  {{- else }}
+  <p class="ide-empty">{{ T "emptyJournal" }}</p>
+  {{- end }}
+
+  {{- if gt $paginator.TotalPages 1 }}
+  <nav class="ide-pager" aria-label="{{ T "journal" }}">
+    {{- with $paginator.Prev }}
+    <a href="{{ .URL }}" rel="prev"><span aria-hidden="true">←</span> {{ T "newerEntries" }}</a>
+    {{- end }}
+    <span class="ide-meta">{{ $paginator.PageNumber }} / {{ $paginator.TotalPages }}</span>
+    {{- with $paginator.Next }}
+    <a href="{{ .URL }}" rel="next">{{ T "olderEntries" }} <span aria-hidden="true">→</span></a>
+    {{- end }}
+  </nav>
+  {{- end }}
+</div>

@@ -1,0 +1,13 @@
+{{- /* Linha de tags (#kotlin #android ...) com link para /tags/<tag>/. A tag atual recebe aria-current. */ -}}
+{{- $current := .RelPermalink -}}
+{{- with site.Taxonomies.tags }}
+<nav class="ide-topics" aria-label="{{ T "topics" }}">
+  <ul class="ide-tags">
+    {{- range .ByCount }}
+      {{- with .Page }}
+    <li><a class="ide-tag" href="{{ .RelPermalink }}"{{ if eq .RelPermalink $current }} aria-current="page"{{ end }}>#{{ .LinkTitle }}</a></li>
+      {{- end }}
+    {{- end }}
+  </ul>
+</nav>
+{{- end }}

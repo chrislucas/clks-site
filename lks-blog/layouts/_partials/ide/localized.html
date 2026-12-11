@@ -1,0 +1,12 @@
+{{- /*
+  Lê um campo traduzível de data/profile.yaml. Aceita string simples ou mapa {pt-br, en}.
+  Sem valor no idioma pedido, cai para o idioma padrão do site.
+*/ -}}
+{{- $value := .value -}}
+{{- $out := "" -}}
+{{- if reflect.IsMap $value -}}
+  {{- $out = index $value .lang | default (index $value (index hugo.Sites 0).Language.Lang) | default "" -}}
+{{- else -}}
+  {{- $out = $value | default "" -}}
+{{- end -}}
+{{- return $out -}}

@@ -1,0 +1,29 @@
+{{- /* Até 3 posts relacionados (config `related` no hugo.yaml) e navegação entre entradas. */ -}}
+{{- $related := first 3 (where (site.RegularPages.Related .) "Section" "posts") -}}
+{{- with $related }}
+<section class="ide-related" aria-labelledby="ide-related-title">
+  <h2 id="ide-related-title" class="ide-label">{{ T "relatedNotes" }}</h2>
+  <ol class="ide-rows ide-rows--compact">
+    {{- range . }}
+      {{- partial "ide/post-row.html" (dict "page" . "variant" "compact") }}
+    {{- end }}
+  </ol>
+</section>
+{{- end }}
+{{- /* No Hugo, NextInSection é o post mais NOVO e PrevInSection o mais antigo. */ -}}
+{{- if or .PrevInSection .NextInSection }}
+<nav class="ide-entry-nav" aria-label="{{ T "journal" }}">
+  {{- with .PrevInSection }}
+  <a class="ide-entry-link ide-entry-link--prev" href="{{ .RelPermalink }}" rel="prev">
+    <span class="ide-label"><span aria-hidden="true">←</span> {{ T "previousEntry" }}</span>
+    <span class="ide-entry-title">{{ .Title }}</span>
+  </a>
+  {{- end }}
+  {{- with .NextInSection }}
+  <a class="ide-entry-link ide-entry-link--next" href="{{ .RelPermalink }}" rel="next">
+    <span class="ide-label">{{ T "nextEntry" }} <span aria-hidden="true">→</span></span>
+    <span class="ide-entry-title">{{ .Title }}</span>
+  </a>
+  {{- end }}
+</nav>
+{{- end }}

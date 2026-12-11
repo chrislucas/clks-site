@@ -17,21 +17,40 @@ languages:
     locale: en-US
     weight: 2
 
-# Navbar do Hextra. Links de seções (Journal, Sobre) entram na tarefa 4.2, junto com o conteúdo.
+# Navbar do Hextra. O rótulo dos links vem do i18n pela chave `identifier` (T "journal", T "about").
 menus:
   main:
-    - name: Search
+    - identifier: journal
+      name: Journal
+      pageRef: /posts/
       weight: 1
+    - identifier: about
+      name: About
+      pageRef: /about/
+      weight: 2
+    - name: Search
+      weight: 3
       params:
         type: search
     - name: Language
-      weight: 2
+      weight: 4
       params:
         type: language-switch
     - name: Theme
-      weight: 3
+      weight: 5
       params:
         type: theme-toggle
+
+# Só tags (sem categories). Títulos de lista sem capitalização automática: #kotlin, não #Kotlin.
+taxonomies:
+  tag: tags
+capitalizeListTitles: false
+
+# RSS: um feed por idioma (/index.xml e /en/index.xml), com os posts (params.rss.sections do Hextra,
+# padrão "blog"). O feed de seção do Hextra filtra por Type == nome da seção e sairia vazio para
+# /posts/ (type: blog), então a seção não gera RSS.
+outputs:
+  section: [html]
 
 # Data de última modificação via Git (o CI faz checkout com fetch-depth: 0)
 enableGitInfo: true
@@ -45,9 +64,35 @@ markup:
     # Classes CSS em vez de cores inline: as cores vêm de assets/css/custom.css
     noClasses: false
 
+# Lista de posts (/posts/ e /tags/<tag>/): pagina a partir de 50 entradas
+pagination:
+  pagerSize: 50
+
+# Posts relacionados (ide/related.html): tags pesam mais que a proximidade de data
+related:
+  includeNewer: true
+  threshold: 80
+  toLower: true
+  indices:
+    - name: tags
+      weight: 100
+    - name: date
+      weight: 10
+
 params:
   # Versão do site. Alterada só por scripts/gitflow.sh (release/hotfix); lida pelas Actions.
   version: 0.0.0 # x-release-version
   theme:
     default: dark
     displayToggle: true
+  # Layout IDE (layouts/_partials/ide/*)
+  ide:
+    # Link "Markdown" do post: repoURL + caminho do arquivo dentro de content/
+    repoURL: https://github.com/chrislucas/clks-site/blob/main/lks-blog/content
+    # Branch mostrado na barra de status
+    branch: main
+    # Abas do editor. `key` é o valor de activeTab que cada template passa para ide/shell.html
+    tabs:
+      - { key: developer, name: Developer.kt, url: / }
+      - { key: journal, name: Journal.md, url: /posts/ }
+      - { key: readme, name: README.md, url: /about/ }

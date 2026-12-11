@@ -1,0 +1,19 @@
+{{- /* Cabeçalho do post: ← Journal.md, H1, descrição, byline (autor · cargo · data) e tags. */ -}}
+{{- $p := hugo.Data.profile -}}
+{{- $role := partial "ide/localized.html" (dict "value" $p.role "lang" site.Language.Lang) -}}
+<header class="ide-post-header">
+  {{- with site.GetPage "/posts" }}
+  <a class="ide-back" href="{{ .RelPermalink }}">{{ T "backToJournal" }}</a>
+  {{- end }}
+  <h1 class="ide-post-title">{{ .Title }}</h1>
+  {{- with .Description }}
+  <p class="ide-post-desc">{{ . }}</p>
+  {{- end }}
+  <p class="ide-byline">
+    <span>{{ .Params.author | default $p.name }}</span>
+    {{- with $role }} · <span>{{ . }}</span>{{ end }}
+    · {{ partial "ide/date.html" .Date }}
+    · <span>{{ T "readingTime" .ReadingTime }}</span>
+  </p>
+  {{- partial "ide/tag-list.html" . }}
+</header>

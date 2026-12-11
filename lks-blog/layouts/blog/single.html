@@ -1,0 +1,10 @@
+{{- /* Override do post (tipo blog): <slug>.md dentro do IDE Shell. */ -}}
+{{ define "main" }}
+  {{- $file := printf "%s.md" (.File.ContentBaseName | default .Slug) -}}
+  {{- partial "ide/shell.html" (dict
+      "page" .
+      "activeTab" "journal"
+      "path" (slice site.Title "journal" $file)
+      "fileType" "Markdown"
+      "body" (partial "ide/post-body.html" .)) -}}
+{{ end }}
